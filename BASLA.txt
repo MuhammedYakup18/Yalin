@@ -1,0 +1,108 @@
+YALIN 1.0
+Kişisel ve yerel haber okuyucu
+
+iPHONE
+
+1. App Store’dan Simon B. Støvring’in ücretsiz Scriptable uygulamasını indir.
+   https://apps.apple.com/tr/app/scriptable/id1405459188
+2. Dosyalar’da iPhone klasöründeki Yalin.scriptable dosyasına dokun. Gerekirse
+   dosyaya basılı tutup Paylaş > Scriptable yolunu kullan. İçe aktarmayı onayla.
+3. Scriptable içindeki Yalın kartına dokun. İstediğin kaynakları seçip
+   “Bültenimi aç” düğmesine bas. İlk indirme sırasında uygulamayı açık tut.
+   Alan adı erişimi sorulursa yalnızca seçtiğin yayınlar için izin ver.
+4. İsteğe bağlı olarak Kestirmeler’de yeni bir kestirme aç. URL eylemine
+   scriptable:///run/Yal%C4%B1n yaz, ardından URL’leri Aç eylemini ekle.
+   Kestirmeyi Yalın adıyla ana ekrana ekle. Script adını değiştirdiysen
+   bağlantıdaki ad da değişmelidir.
+
+İçe aktarma seçeneği yoksa iPhone/Yalin.js dosyasını metin olarak açıp
+tümünü kopyala. Scriptable’da + ile yeni betik oluştur, metni yapıştır,
+adını Yalın yap ve çalıştır. İki dosya aynı uygulamayı içerir.
+Scriptable’ı silersen uygulamanın yerel verilerini kaybedebilirsin.
+Güncel iOS ve Scriptable kullan. Bu bir App Store uygulaması veya IPA paketi değildir.
+
+WINDOWS
+
+1. ZIP’i ayıkla ve Yalin klasörünü kalıcı bir yere taşı.
+2. Edge’de adres çubuğuna edge://extensions yaz.
+   Chrome kullanıyorsan chrome://extensions yaz.
+3. Geliştirici modunu etkinleştir. “Paketlenmemiş öğe yükle” veya
+   “Load unpacked” seçeneğiyle manifest.json dosyasının bulunduğu
+   Windows klasörünü seç. Klasörü sonradan taşıma veya silme.
+4. Uzantılar menüsünden Yalın’ı sabitle ve simgesine tıkla.
+   Eklenti için site erişimi, yerel depolama ve seçtiğin özel yayın
+   adreslerine bağlantı izni gerekir. Tarayıcı geçmişini okumaz.
+   Tarayıcıyı yönetilen bir kuruluş kısıtlıyorsa yükleme engellenebilir.
+
+Windows/index.html dosyası doğrudan açılmamalı. Çevrimdışı arayüzü
+görmek için ayrı Yalin-Ornek.html dosyasını masaüstü tarayıcısında aç.
+Tanıtımda örnek metinler var. Haber indirme kapalıdır. Örnek veriler
+uygulamanın gerçek verilerinden ayrıdır. Örneğin yedeğini gerçek
+uygulamaya yükleme.
+
+İLK KULLANIM
+
+• İlk ekrandaki başlangıç seçimini değiştirebilirsin. Diğer yayınlar ve
+  dört örnek kişi için “Diğer kaynakları ve kişileri seç” yolunu izle.
+• Kaynaklar bölümünde bir yayın adına dokun. “Yalnızca bunlardan biri
+  geçerse” alanına virgülle ayrılmış ifadeler yaz. Örneğin uzay, robot,
+  yapay zekâ. İstenmeyen kelimeler her zaman önceliklidir.
+• Kişiler’de Ekle ile aynı kişi adını birden fazla kaynağa ver.
+  Örneğin Andrej Karpathy’nin blogunu ve YouTube kanalını açarsan
+  iki yayın aynı kişi altında görünür. Yalın isimden sosyal hesap
+  aramaz. Yayınları sen seçersin. Hazır kişiler başlangıçta kapalıdır.
+• Bir RSS veya Atom adresi, YouTube kanal kimliği (UC ile başlayan),
+  GitHub sahibi/depo adı, Bluesky kullanıcı adı veya Mastodon adresi ekle.
+  Blog, bülten ve podcast için erişime açık RSS/Atom adresi gerekir.
+  Podcast ve video için yayın metni gelir. Otomatik oynatma yoktur.
+  X, Instagram ve özel hesaplar bağlanmaz. Oturum anahtarı girme.
+• Bülten, ilk açılışta her seçili yayını doğrudan ister. Aynı gün başarıyla
+  alınan kaynak yeniden indirilmez. Bir sonraki gün açılışta veya Bültenim
+  ekranına geri gelindiğinde kontrol edilir. Uygulamanın kapalıyken
+  arka planda çalışması gerekmez. Otomatik alımı Ayarlar’dan kapatabilirsin.
+  Hata olursa “Eksikleri getir” düğmesi daha önce alınamayan yayınları dener.
+  Özel kaynağa izin hatası alırsan Kaynaklar’da kaynağı düzenleyip kaydet.
+• İnternet yoksa son başarılı indirmelerin cihazda kalır. Yayınların sunduğu
+  başlık ve metin görüntülenir. Tam metin her kaynakta bulunmaz. Yalın dışına
+  çıkmadan önce onay istenir. Dış sitelerdeki öneriler ve sayfa içeriği
+  Yalın’ın kontrolü dışındadır.
+• Günlük adet ve okuma süresi sınırı yoktur. Sayfa başına 12 yazı düzen
+  içindir. Sonraki sayfaya düğmeyle geçilir. Eski kayıtlar yayından kalkınca
+  14 günlük karşılaştırma penceresi dışında temizlenir. Kaydettiklerin
+  korunur. Yayını kapatırsan kayıtları gizlenir, açtığında geri gelir.
+  Kaynağı silmek o kaynağın kayıtlarını da siler.
+• Keşfet’te ilgi alanı seç. Popüler, bir haftada en az iki ayrı yayında
+  görülen konuları gösterir. Yükselen, son yedi günün içerik sayısıyla
+  önceki yedi günü karşılaştırır. Kısa RSS geçmişi sonuçları etkiler.
+  Bunlar genel sosyal medya istatistikleri değildir. Projelerim için
+  Ayarlar’dan anahtar kelime ekle. Okuma davranışıyla kişiselleştirme
+  varsayılan olarak kapalıdır. Açarsan okuma ve kaydetme işaretleri kullanılır.
+• İçerik filtresi Türkçe ve İngilizce kurallara dayanır. Bazı faydalı
+  yazılar elenebilir, siyasi veya tartışmalı bir içerik gözden kaçabilir.
+  Yalın yayınların bağlı olduğu dış sayfaları, ses veya videoyu incelemez.
+  En korumalı kullanım için yalnızca belirli konulardaki uzman kaynakları
+  etkinleştir. Genel yayınları kapat. İstemediğin yazıyı “Bunu gizle” ile
+  kaldır veya ilgili kelimeyi Ayarlar’daki dışlama alanına ekle.
+• Ayarlar > Yedek al ile JSON dosyasını cihazında tut. Diğer cihaza
+  taşıyıp Yedek yükle’yi kullan. Bu işlem hedef cihazın verilerini değiştirir.
+  Yedek şifrelenmemiştir, yalnızca kendi güvenilir yedeğini kullan.
+  Veri aktarımı otomatik değildir. Scriptable veya Windows eklentisini
+  kaldırmadan önce yedek al. Tüm yerel verileri sil komutu Yalın’ın verilerini
+  temizler. Dışarı aktardığın dosyalar ve sistem yedekleri ayrıca yönetilir.
+
+MALİYET VE GİZLİLİK
+
+Uygulama sunucu, ücretli API, yapay zekâ, reklam, bildirim, üyelik veya
+bulut hesabı gerektirmez. Yeni haber almak internet kullanır. Kaynaklar
+bağlantı sırasında IP adresini görebilir. Mobil veri tarifeni kullanmak
+istemiyorsan Wi-Fi kullan. Kaynak erişimi yayıncıya ve bulunduğun ağa bağlıdır.
+
+DOĞRULAMA
+
+23 yayın adresinden alınan 2.199 RSS/Atom kaydı tarayıcı ayrıştırıcısıyla
+test edildi. Bir yayın o sırada boştu. Filtreler nedeniyle bazı yayınlarda
+sonuç kalmayabilir. Kaydetme, arama, yedekleme, geri yükleme, çevrimdışı
+kullanım, kaynak ekleme ve filtreleme testleri Chromium’da iPhone ve Windows
+arayüzlerini taklit eden bağlantılarla geçti. 320–1440 piksel arasında
+8 genişlik ve 6 ana görünüm denendi. Fiziksel iPhone’da Scriptable ve
+Windows’ta Edge/Chrome eklentisinin gerçek kurulumu doğrulanmadı.

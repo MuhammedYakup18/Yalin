@@ -1,0 +1,48 @@
+{
+  "manifest_version": 3,
+  "name": "Yalın",
+  "description": "Seçtiğin kaynaklardan yerel ve reklamsız bir günlük bülten.",
+  "version": "1.0.0",
+  "permissions": [
+    "storage",
+    "unlimitedStorage"
+  ],
+  "host_permissions": [
+    "https://bilimgenc.tubitak.gov.tr/*",
+    "https://bsky.app/*",
+    "https://deepmind.google/*",
+    "https://evrimagaci.org/*",
+    "https://github.com/*",
+    "https://huggingface.co/*",
+    "https://karpathy.github.io/*",
+    "https://openai.com/*",
+    "https://rss.arxiv.org/*",
+    "https://simonwillison.net/*",
+    "https://webrazzi.com/*",
+    "https://www.aa.com.tr/*",
+    "https://www.donanimhaber.com/*",
+    "https://www.esa.int/*",
+    "https://www.jpl.nasa.gov/*",
+    "https://www.mahfiegilmez.com/*",
+    "https://www.nasa.gov/*",
+    "https://www.quantamagazine.org/*",
+    "https://www.sciencedaily.com/*",
+    "https://www.tcmb.gov.tr/*",
+    "https://www.youtube.com/*"
+  ],
+  "optional_host_permissions": [
+    "https://*/*"
+  ],
+  "icons": {
+    "128": "icon.png"
+  },
+  "action": {
+    "default_title": "Yalın’ı aç"
+  },
+  "background": {
+    "service_worker": "worker.js"
+  },
+  "content_security_policy": {
+    "extension_pages": "default-src 'self'; object-src 'none'; connect-src https:; base-uri 'none'; img-src 'self' data:; form-action 'none'"
+  }
+}
