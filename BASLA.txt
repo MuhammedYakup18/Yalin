@@ -1,9 +1,9 @@
-YALIN 1.1
+YALIN 1.2
 Kişisel ve yerel haber okuyucu
 
 ÖNİZLEMEDEN GEÇİŞ VE GÜNCELLEME
 
-• Eski önizleme açıkken Ayarlar > Yedek al ile Yalin-yedek.json dosyasını
+• Eski HTML veya önizleme açıkken Ayarlar > Yedek al ile Yalin-yedek.json dosyasını
   kaydet. Canlı sürümde “Önceki seçimlerimi aktar” ile dosyayı seç.
   Kurulumu tamamladıysan Ayarlar > Yedek yükle’yi kullan. Yükleme hedef
   cihazdaki verilerin yerini alır. Örnek yazılar taşınmaz.
@@ -49,15 +49,34 @@ WINDOWS
    adreslerine bağlantı izni gerekir. Tarayıcı geçmişini okumaz.
    Tarayıcıyı yönetilen bir kuruluş kısıtlıyorsa yükleme engellenebilir.
 
-TARAYICIDA DENEME
+TARAYICIDA CANLI HABER VE ARŞİV
 
-• ZIP’in ana klasöründeki Yalin.html dosyasını masaüstü tarayıcında aç.
-  Başlangıçta tarayıcıdan okunabilen dokuz yayın seçilidir. Yayıncı
-  erişim iznini değiştirebilir. YouTube gibi birçok yayın tarayıcıdan
-  doğrudan okunamaz. Kurulu sürüm en geniş erişimi sağlar.
-• Windows/index.html uzantıya aittir. Yalin-Ornek.html yalnızca dokuz
-  örnek yazı gösterir ve haber indirmez. Eski önizlemeden seçimlerini
-  taşımak için yukarıdaki adımları izle.
+• ZIP’i ayıkla ve ana klasördeki Yalin.html dosyasını Edge veya Chrome’da
+  aç. ChatGPT önizlemesi ve yayıncılar internet erişimini engelleyebilir.
+  Otomatik kullanım için Windows uzantısını öneriyoruz.
+• 20 Aralık 2026 seçkisinde 49 yayından 70 Türkçe başlık var. Başlığın
+  tarihi özgün yayına aittir. Arşiv etiketi, o kaynağı henüz indirmediğini
+  gösterir. Kaydedilen arşiv başlıkları yeni veriler geldikten sonra da kalır.
+  Kapalı kaynaklar ve filtrelenen başlıklar gösterilmez.
+• Yalin-Ornek.html dokuz örnek yazı gösterir. Windows/index.html uzantıya
+  aittir. İkisi de tek başına canlı tarayıcı sürümü olarak kullanılmamalı.
+
+WINDOWS İLE GETİR
+
+1. Yalin.html içinde kaynaklarını seç. Windows ile getir > Seçimi indir
+   yolunu izle. Yalin-secim.txt dosyasını ZIP’ten çıkardığın
+   Yayinlari-Getir.cmd ile aynı klasöre taşı. Kaynakları değiştirirsen
+   önceki seçim dosyasının yerine yenisini koy.
+2. Yayinlari-Getir.cmd dosyasına çift tıkla. İşlem bitene kadar bekle.
+   Yerleşik Windows curl aracı etkin katalog yayınlarını yayıncılardan
+   doğrudan indirir. Bir indirme başarısız olursa eski XML korunur.
+3. HTML’de XML yükle’ye bas. Yayinlar klasörünün içindeki .xml dosyalarını
+   Ctrl+A ile seçip aç. Eski, tanınmayan veya kapalı yayınlar atlanır.
+   Yalnızca kendi indirdiğin dosyaları kullan.
+4. Aynı seçimlerle sonraki güncellemelerde 2 ve 3. adımları tekrarla.
+   Özel yayınlar veya otomatik indirme için Windows uzantısını kullan.
+   Yardımcı programın indirdiği XML dosyalarını uygulama dışında sakladığın
+   için cihazdaki verileri silmek istersen Yayinlar klasörünü de temizle.
 
 İLK KULLANIM
 
@@ -126,8 +145,8 @@ istemiyorsan Wi-Fi kullan. Kaynak erişimi yayıncıya ve bulunduğun ağa bağl
 
 DOĞRULAMA
 
-52 yayın adresinden alınan 2.947 RSS/Atom kaydı tarayıcı ayrıştırıcısıyla
-test edildi. Bir yayın o sırada boştu. Filtreler nedeniyle bazı yayınlarda
+52 yayının XML dosyaları curl ile indirilip Chromium’a aktarıldı.
+Windows komut dosyası Windows cihazında denenmedi. Bazı yayınlarda
 sonuç kalmayabilir. Kaydetme, arama, yedekleme, geri yükleme, çevrimdışı
 kullanım, kaynak ekleme ve filtreleme testleri Chromium’da iPhone ve Windows
 arayüzlerini taklit eden bağlantılarla geçti. 320–1440 piksel arasında

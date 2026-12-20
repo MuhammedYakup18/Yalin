@@ -316,7 +316,8 @@ function combineFeed(cache, s, items, saved, now) {
     next.push({ ...a, id: prev?.id || a.id, received: prev ? prev.received || 0 : now });
   }
   for (const a of prior.values())
-    if (!ids.has(a.url) && (saved.includes(a.id) || a.date > now - 14 * 86400000)) next.push(a);
+    if (!ids.has(a.url) && (saved.includes(a.id) || (!a.archived && a.date > now - 14 * 86400000)))
+      next.push(a);
   return others.concat(next);
 }
 function due(s, prefs, now = Date.now()) {

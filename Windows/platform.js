@@ -50,7 +50,42 @@ function sampleRead(key) {
     return temp.get(key);
   }
 }
+// A large set of RSS documents can exceed localStorage. Keep settings small
+// and store the larger payload in IndexedDB, retaining 1.1 as a read fallback.
+function browserCache(value) {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open("yalin-feed-cache", 1);
+    req.onupgradeneeded = () => req.result.createObjectStore("cache");
+    req.onerror = req.onblocked = () => reject(Error("Önbellek açılamadı"));
+    req.onsuccess = () => {
+      const db = req.result,
+        tx = db.transaction("cache", value === undefined ? "readonly" : "readwrite");
+      const store = tx.objectStore("cache");
+      const item =
+        value === undefined ? store.get(location.pathname) : store.put(value, location.pathname);
+      tx.oncomplete = () => {
+        db.close();
+        resolve(item.result);
+      };
+      tx.onabort = () => {
+        db.close();
+        reject(tx.error);
+      };
+    };
+  });
+}
+
 async function readData(key) {
+  if (portable && key === "cache") {
+    const stored = sampleRead(key);
+    if (stored && stored !== "db") return JSON.parse(stored);
+    try {
+      return (await browserCache()) ?? null;
+    } catch (e) {
+      if (stored === "db") throw e;
+      return null;
+    }
+  }
   let raw = native
     ? await send("read", { key })
     : extension
@@ -62,6 +97,14 @@ async function writeData(key, obj) {
   let value = JSON.stringify(obj);
   if (native) return send("write", { key, value });
   if (extension) return chrome.storage.local.set({ [key]: value });
+  if (portable && key === "cache") {
+    try {
+      await browserCache(obj);
+      localStorage.setItem(localPrefix + key, "db");
+      temp.delete(key);
+      return;
+    } catch {}
+  }
   try {
     localStorage.setItem(localPrefix + key, value);
     temp.delete(key);
@@ -96,8 +139,7 @@ async function download(url) {
     if (Number(res.headers.get("content-length")) > 8000000) throw Error("Dosya çok büyük");
     return await res.text();
   } catch (error) {
-    if (portable && error.name === "TypeError")
-      throw Error("Tarayıcı erişemedi. Uzantıyı veya Scriptable’ı dene.");
+    if (portable && error.name === "TypeError") throw Error("Ağ veya tarayıcı erişim hatası.");
     throw error;
   } finally {
     clearTimeout(tid);
@@ -111,9 +153,12 @@ function visit(url) {
 function backup(obj) {
   let value = JSON.stringify(obj);
   if (native) return send("export", { value });
+  return saveFile(value, "Yalin-yedek.json", "application/json");
+}
+function saveFile(value, name, type) {
   const link = document.createElement("a");
-  link.href = URL.createObjectURL(new Blob([value], { type: "application/json" }));
-  link.download = "Yalin-yedek.json";
+  link.href = URL.createObjectURL(new Blob([value], { type }));
+  link.download = name;
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 10000);
 }

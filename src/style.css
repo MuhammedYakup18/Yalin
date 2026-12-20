@@ -1253,3 +1253,29 @@ summary {
     animation: none;
   }
 }
+.archiveNote {
+  margin: -4px 0 20px;
+  padding: 0 2px 12px;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+}
+.archiveNote small {
+  display: block;
+  line-height: 1.5;
+  margin-top: 4px;
+}
+.fileOptions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  align-items: center;
+  margin-top: 6px;
+}
+.fileOptions button {
+  font-size: 14px;
+}
+dialog li {
+  margin: 10px 0;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}

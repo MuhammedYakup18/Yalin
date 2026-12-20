@@ -1,10 +1,10 @@
-# Yalın 1.1
+# Yalın 1.2
 
 Yalın, seçtiğin RSS ve Atom yayınlarından günlük bir bülten hazırlayan kişisel haber okuyucudur. iPhone ve Windows’ta çalışır. Sunucu kurman veya ücretli API anahtarı alman gerekmez.
 
 ## Önizlemeden geçiş
 
-Eski **Yalin-Ornek.html** açıkken **Ayarlar → Yedek al** ile seçimlerini kaydet. Canlı sürümü açıp **Önceki seçimlerimi aktar** düğmesiyle bu JSON dosyasını seç. Kurulumu tamamladıysan **Ayarlar → Yedek yükle** yolunu kullan. Geri yükleme hedef cihazdaki verilerin yerini alır. Önizlemenin dokuz örnek yazısı canlı bültene taşınmaz.
+Eski **Yalin.html** veya **Yalin-Ornek.html** açıkken **Ayarlar → Yedek al** ile seçimlerini kaydet. Canlı sürümü açıp **Önceki seçimlerimi aktar** düğmesiyle bu JSON dosyasını seç. Kurulumu tamamladıysan **Ayarlar → Yedek yükle** yolunu kullan. Geri yükleme hedef cihazdaki verilerin yerini alır. Önizlemenin dokuz örnek yazısı canlı bültene taşınmaz.
 
 ## Hızlı başlangıç
 
@@ -16,6 +16,21 @@ Eski **Yalin-Ornek.html** açıkken **Ayarlar → Yedek al** ile seçimlerini ka
 | Çevrimdışı örnek | [Yalin-Ornek.html](Yalin-Ornek.html) dosyasını indirip masaüstü tarayıcında aç. Örnek içeriklerle arayüzü dene. |
 
 [Ayrıntılı kurulum ve kullanım rehberi](BASLA.txt)
+
+## HTML’de bağlantı hatası alırsan
+
+Dosyayı indirip doğrudan Edge veya Chrome’da aç. Önizleme, ağ ayarları veya yayıncının tarayıcı erişim kuralları canlı yenilemeyi engelleyebilir. **Yenile** yalnızca doğrudan bağlantıyı tekrar dener. Otomatik kullanım için Windows uzantısı önerilir.
+
+**Yalin.html**, 20 Aralık 2026 tarihinde 49 farklı yayından derlenmiş 70 Türkçe başlık ve kaynak bağlantısı içerir. Bazı başlıkların kısa açıklaması vardır. Yalnızca seçtiğin, henüz verisi alınamamış kaynakların filtrelerine uyan başlıklar **Arşiv** etiketiyle gösterilir. Dosyadaki seçki kendiliğinden güncellenmez ve son başarılı kontrol zamanını değiştirmez.
+
+### Windows üzerinde HTML ile güncel haber alma
+
+1. [ZIP paketini](https://github.com/MuhammedYakup18/Yalin/archive/refs/heads/main.zip) ayıkla. İçindeki **Yalin.html** dosyasını aç. Seçimlerini aktar veya kaynakları seç.
+2. **Windows ile getir → Seçimi indir** düğmesiyle aldığın **Yalin-secim.txt** dosyasını **Yayinlari-Getir.cmd** ile aynı klasöre koy. Seçimini değiştirirsen bu dosyayı yenile.
+3. **Yayinlari-Getir.cmd** dosyasına çift tıkla. Windows’un yerleşik curl aracı yalnızca listendeki hazır yayınları indirir. İşlem bitene kadar pencereyi açık tut.
+4. Bültene dönüp **XML yükle** düğmesiyle **Yayinlar** klasöründeki XML dosyalarını seç. Ctrl+A ile tümünü seçebilirsin. Sonraki güncellemelerde 3 ve 4. adımlar yeterli.
+
+Yardımcı program sunucu açmaz. Liste yalnızca hazır kaynak kimliklerini içerir. Dosya yolları ve HTTPS adresleri derleme sırasında belirlenir. Kişisel RSS adreslerin için uzantıyı kullan. Yalnızca kendi indirdiğin dosyaları içe aktar. Farklı bilgisayarlarda seçim, yedek ve indirilen yayın dosyalarını paylaşırken dikkatli ol.
 
 ## Özellikler
 
@@ -43,10 +58,11 @@ Türkçe ve İngilizce kelime kuralları siyasi veya tartışmalı içerikleri e
 - `src/ios.js` Scriptable köprüsüdür. Derleme sırasında HTML sayfası betiğe gömülür.
 - `src/worker.js` uzantı simgesine tıklanınca yerel sekmeyi açar.
 - `src/app.js`, `src/art.js` ve `src/style.css` görünümleri ve kullanıcı işlemlerini içerir.
+- `src/archive.json` HTML için tarihli, elle düzenlenmiş başlıkları ve kaynak bağlantılarını içerir.
 - `src/example.json` yalnızca çevrimdışı örneğe eklenir.
 
 Python 3.9 veya daha yenisiyle proje dizininde `python build.py` çalıştır.
-Betik Windows ve iPhone dizinlerini ve iki HTML sürümünü yeniden üretir.
+Betik Windows ve iPhone dizinlerini, Windows indirme yardımcısını ve iki HTML sürümünü yeniden üretir.
 Kaynakları değiştirmeden dağıtım dizinlerindeki dosyaları düzenleme.
 Mevcut kurulum güncellenirken önce kişisel JSON yedeği al.
 

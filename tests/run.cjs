@@ -377,6 +377,63 @@ async function main() {
     assert.equal(await val("state.sources.length"), 52);
     assert.equal(fetches, oldFetches + 20);
     console.log("PASS · Offline preview to live browser migration, preservation and deduplication");
+    // A browser preview may reject every HTTPS request, including CORS-capable sites.
+    await p.close();
+    p = await browser.newPage({ viewport: { width: 350, height: 800 } });
+    p.on("pageerror", (e) => errors.push(e));
+    await p.addInitScript(() => {
+      window.fetch = async () => {
+        throw new TypeError("Network unavailable");
+      };
+    });
+    await p.goto(file("Yalin.html"));
+    await click("start");
+    await p.waitForFunction(() => !busy && state.started);
+    assert.equal(await val("indexCards.length"), 70);
+    assert.equal(await val("visible.length"), 18);
+    assert.equal(await val("cache.length"), 0);
+    assert.equal(await val("visible.every(a=>a.archived&&enabled(src(a.sid)))"), true);
+    assert.equal(await val("state.sources.filter(enabled).every(s=>s.error&&!s.last)"), true);
+    assert.equal(await val("document.body.scrollWidth<=innerWidth"), true);
+    await click("save");
+    await click("update");
+    await p.waitForFunction(() => !busy);
+    assert.equal(await val("visible.length"), 18);
+    assert.equal(await val("state.saved.length"), 1);
+    await val("state.sources.forEach((s,i)=>s.on=i>=18);render();update(true)");
+    assert.equal(await val("state.sources.filter(enabled).length"), 34);
+    assert.equal(await val("visible.length"), 42);
+    assert.equal(await val("visible.every(a=>enabled(src(a.sid)))"), true);
+    await click("localHelp");
+    const downloading = p.waitForEvent("download");
+    await click("exportIds");
+    const ids = fs
+      .readFileSync(await (await downloading).path(), "utf8")
+      .trim()
+      .split(/\r?\n/);
+    assert.deepEqual(ids, await val("state.sources.filter(enabled).map(s=>s.id)"));
+    const selectingFiles = p.waitForEvent("filechooser");
+    await p.locator("dialog [data-act=xml]").click();
+    const fixtures = [...ids, "f11", "f999"].map((id) => ({
+      name: id + ".xml",
+      mimeType: "application/xml",
+      buffer: Buffer.from(fixture(id)),
+    }));
+    await (await selectingFiles).setFiles(fixtures);
+    await p.waitForFunction(() => !busy && state.sources.filter((s) => s.offlineFile).length === 34);
+    assert.equal(await val("visible.filter(a=>!a.archived).length"), 102);
+    assert.equal(await val("visible.some(a=>/seçim|tartışma/.test(a.title+a.body))"), false);
+    assert.equal(await val("src('f11').offlineFile"), undefined);
+    await p.reload();
+    await p.waitForFunction(() => !busy && state.started);
+    assert.equal(await val("visible.filter(a=>!a.archived).length"), 102);
+    await click("update");
+    await p.waitForFunction(() => !busy);
+    assert.equal(await val("visible.filter(a=>!a.archived).length"), 102);
+    assert.equal(await val("visible.every(a=>enabled(src(a.sid)))"), true);
+    console.log(
+      "PASS · All sources offline, selected archive, Windows selection, XML import and reload",
+    );
     assert.equal(errors.length, 0, errors.map(String).join("\n"));
   } finally {
     await browser.close();

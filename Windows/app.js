@@ -137,8 +137,11 @@ function persist(all = false) {
     data = all ? cache.slice() : null;
   pending = pending
     .then(async () => {
-      if (data) await writeData("cache", data);
-      await writeData("prefs", prefs);
+      try {
+        if (data) await writeData("cache", data);
+      } finally {
+        await writeData("prefs", prefs);
+      }
     })
     .catch((e) => {
       fail(e);
@@ -194,7 +197,7 @@ function intro() {
     "</p>" +
     button("start", "Bültenimi aç " + icon("arrow"), "", "primary wide") +
     (portable
-      ? '<p class="hint">Tarayıcı sürümü bazı yayınlara erişebilir. Tüm yayınları denemek için Windows uzantısını veya Scriptable’ı kullan.</p>'
+      ? '<p class="hint">Dosyayı indirip Edge veya Chrome’da aç. Önizleme ve bazı siteler canlı erişimi engelleyebilir. Çevrimdışıyken sadece seçtiğin yayınların arşiv başlıkları görünür.</p>'
       : "") +
     button("setup", "Diğer kaynakları ve kişileri seç", "", "link wide") +
     "</div></div></main>"
@@ -242,7 +245,16 @@ function info() {
   let active = state.sources.filter(enabled),
     err = active.filter((s) => s.error).length;
   if (!active.length) return "Etkin kaynak yok";
-  if (err) return err + " kaynağa ulaşılamadı";
+  if (err)
+    return err === active.length
+      ? "Canlı yayınlara ulaşılamadı"
+      : active.filter((s) => s.last && !s.error).length +
+          " / " +
+          active.length +
+          " yayın · " +
+          err +
+          " hata";
+  if (active.every((s) => s.offlineFile)) return "Dosyadan alınan yayınlar";
   const waiting = active.filter((s) => !s.last).length;
   if (waiting) return waiting + " kaynak bekliyor";
   let last = Math.max(...active.map((s) => s.last));
@@ -290,9 +302,7 @@ function statusLine() {
         button("retry", "Yalnızca hatalıları dene", "", "link") +
         "</div>"
       : "") +
-    (portable && view === "rss"
-      ? '<p class="hint">Tarayıcı bazı yayınların indirilmesine izin vermeyebilir. YouTube dahil tüm kaynakları denemek için Windows uzantısını veya Scriptable’ı kullan.</p>'
-      : "")
+    browserNotice(active)
   );
 }
 function lineStatus(s) {
@@ -300,14 +310,22 @@ function lineStatus(s) {
   if (social(s) && !state.social) return "Sosyal kaynaklar kapalı";
   if (demo) return "Örnek sürüm · Canlı indirme kapalı";
   if (fetching.has(s.id)) return "Alınıyor…";
-  if (s.error) return s.error + (s.last ? " · Önceki kayıtlar korundu" : "");
+  if (s.error) {
+    const old = visible.filter((a) => a.sid === s.id);
+    return (
+      s.error +
+      (old.length
+        ? " · " + old.length + (old.every((a) => a.archived) ? " arşiv başlığı" : " kayıt korundu")
+        : "")
+    );
+  }
   if (!s.last) return busy || selecting ? "Sırada" : "Yenile ile getir";
   const shown = visible.filter((a) => a.sid === s.id).length;
   const time = (day(s.last) === today() ? "" : dateShort(s.last) + " ") + clock(s.last);
   if (s.count === 0) return time + " · Yayın boş" + (shown ? " · " + shown + " eski kayıt" : "");
   let suffix =
     s.count != null && s.passed != null ? s.count + " geldi · " + s.passed + " filtreden geçti · " : "";
-  return time + " · " + suffix + shown + " görünür";
+  return (s.offlineFile ? "XML · " : "") + time + " · " + suffix + shown + " görünür";
 }
 function packages() {
   const options = bundles
@@ -344,6 +362,7 @@ function highlightsHTML(list) {
           cover(a) +
             '<div class="featureText"><small>' +
             esc(s.person || s.name) +
+            (a.archived ? " · Arşiv" : "") +
             "</small><strong>" +
             esc(a.title) +
             "</strong><span>" +
@@ -380,19 +399,174 @@ function automatic() {
   if (!busy && canAuto() && state.sources.some((s) => enabled(s) && due(s, state))) update(false);
 }
 
+// The offline index is kept separate from downloaded articles and timestamps.
+const archive = portable ? window.YALIN_ARCHIVE : null;
+const indexCards = (archive?.stories || []).flatMap((a) => {
+  const preset = presets.find((p) => p.id === a.sid);
+  const cls =
+    preset &&
+    safeUrl(a.url) &&
+    classify(a.title, a.body, a.url.split("/").slice(3).join("/"), preset.cat);
+  return cls ? [{ ...a, ...cls, id: a.sid + "|" + a.url + "|" + fold(a.title), archived: true }] : [];
+});
+function readingPool() {
+  const list = cache.filter((a) => {
+    const s = src(a.sid);
+    return s && enabled(s);
+  });
+  if (!portable) return pool(state, list);
+  const downloaded = new Set(list.filter((a) => !a.archived).map((a) => a.sid));
+  const known = new Set(list.map((a) => a.sid + "|" + a.url));
+  for (const a of indexCards) {
+    const s = src(a.sid);
+    if (
+      s &&
+      enabled(s) &&
+      (!s.last || s.error) &&
+      !downloaded.has(s.id) &&
+      !known.has(a.sid + "|" + a.url)
+    )
+      list.push(a);
+  }
+  return pool(state, list);
+}
+function browserNotice(active) {
+  if (!portable || !active.length) return "";
+  const n = visible.filter((a) => a.archived).length;
+  const failed = active.filter((s) => s.error).length;
+  const note = n
+    ? "<strong>" +
+      n +
+      " arşiv başlığı · " +
+      esc(archive.asOf) +
+      "</strong><small>Dosyaya eklenmiş başlıklar. Canlı yayın alındığında o kaynağın listesi yenilenir.</small>"
+    : "";
+  const message =
+    failed === active.length
+      ? navigator.onLine === false
+        ? "İnternet bağlantısı yok."
+        : "Tarayıcı hiçbir yayına bağlanamadı. Ağ veya önizleme erişimi kısıtlı olabilir."
+      : failed
+        ? "Bazı yayınlar tarayıcıya okuma izni vermeyebilir."
+        : "";
+  return (
+    '<div class="archiveNote">' +
+    note +
+    (message ? "<small>" + message + "</small>" : "") +
+    '<div class="fileOptions">' +
+    button("localHelp", "Windows ile getir", "", "link") +
+    button("xml", "XML yükle", "", "link") +
+    button("export", "Yedek al", "", "link") +
+    "</div></div>"
+  );
+}
+function localHelp() {
+  modal(
+    "Windows ile getir",
+    '<p>Canlı ve otomatik yenileme için ZIP içindeki <strong>Windows</strong> klasörünü Edge veya Chrome’a paketlenmemiş uzantı olarak yükleyebilirsin. Seçimlerini Yedek al ile taşı.</p><h3>HTML ile devam etmek için</h3><ol><li>Yalın 1.2 ZIP paketini ayıkla. Aşağıdan <strong>Yalin-secim.txt</strong> dosyasını indir ve Yayinlari-Getir.cmd ile aynı klasöre koy.</li><li><strong>Yayinlari-Getir.cmd</strong> dosyasını çalıştır. Windows, seçtiğin hazır yayınları doğrudan indirir. Seçim değişmediyse sonraki sefer bu adımdan başla.</li><li>XML yükle ile Yayinlar klasöründeki .xml dosyalarını seç. Tümünü seçmek için Ctrl+A kullanabilirsin.</li></ol><p class="hint">Yalnızca etkin katalog kaynakları kullanılır. Sadece kendi indirdiğin XML dosyalarını yükle. Özel yayınlar için uzantıyı kullan.</p><div class="actions">' +
+      button("exportIds", "Seçimi indir", "", "primary") +
+      button("xml", "XML yükle") +
+      "</div>",
+  );
+}
+function selectionFile() {
+  const ids = presets
+    .filter((p) => {
+      const s = src(p.id);
+      return s && enabled(s) && s.url === p.url;
+    })
+    .map((p) => p.id);
+  if (!ids.length) return toast("Önce hazır bir yayın seç.");
+  saveFile(ids.join("\r\n") + "\r\n", "Yalin-secim.txt", "text/plain");
+}
+async function importXML(files) {
+  if (!portable || busy || state.paused > Date.now()) return;
+  let ok = 0,
+    skipped = 0,
+    failed = 0,
+    received = 0;
+  const seen = new Set();
+  busy = true;
+  progress = "Dosyalar okunuyor";
+  try {
+    for (const file of files) {
+      const id = /^(f\d+)\.xml$/i.exec(file.name)?.[1].toLowerCase(),
+        s = src(id);
+      if (
+        !s ||
+        !enabled(s) ||
+        seen.has(id) ||
+        !presets.some((p) => p.id === id && p.url === s.url) ||
+        file.size > 8000000
+      ) {
+        skipped++;
+        continue;
+      }
+      const stamp = Math.min(file.lastModified || Date.now(), Date.now());
+      if (s.last && s.last >= stamp) {
+        skipped++;
+        continue;
+      }
+      try {
+        const { items, count } = parseFeed(await file.text(), s);
+        if (!enabled(s) || src(id) !== s) {
+          skipped++;
+          continue;
+        }
+        cache = combineFeed(cache, s, items, state.saved, Date.now());
+        Object.assign(s, {
+          last: stamp,
+          error: "",
+          count,
+          passed: items.length,
+          offlineFile: true,
+          attempt: 0,
+        });
+        seen.add(id);
+        ok++;
+        received += items.length;
+      } catch {
+        failed++;
+      }
+    }
+    if (ok) await persist(true);
+  } finally {
+    busy = false;
+    render();
+    if (queued) {
+      queued = false;
+      if (state.auto) await update(false);
+    }
+  }
+  toast(
+    ok +
+      " yayın · " +
+      received +
+      " uygun kayıt" +
+      (skipped ? " · " + skipped + " atlandı" : "") +
+      (failed ? " · " + failed + " okunamadı" : ""),
+  );
+}
+function chooseXML() {
+  const input = document.createElement("input");
+  input.type = "file";
+  input.accept = ".xml";
+  input.multiple = true;
+  input.onchange = () => {
+    if (input.files.length) {
+      dialog.close();
+      importXML(Array.from(input.files)).catch(fail);
+    }
+  };
+  input.click();
+}
 function render() {
   document.documentElement.dataset.theme = state.theme;
   if (!state.started) {
     app.innerHTML = intro();
     return;
   }
-  visible = pool(
-    state,
-    cache.filter((a) => {
-      let s = src(a.sid);
-      return s && enabled(s);
-    }),
-  );
+  visible = readingPool();
   let body = view === "settings" ? settings() : view === "rss" ? sources() : reader();
   app.innerHTML =
     "<aside>" +
@@ -680,6 +854,7 @@ function article(a, i) {
         esc(s.person || s.name) +
         "</strong><span>·</span>" +
         dateShort(a.date) +
+        (a.archived ? " · Arşiv" : "") +
         (a.date && Date.now() - a.date < 86400000 ? " " + clock(a.date) : "") +
         (read ? icon("check") : "") +
         "</div><h3>" +
@@ -727,8 +902,15 @@ function detail(i) {
       "</div><h2>" +
       esc(a.title) +
       '</h2><div class="reading">' +
-      esc(a.body && a.body !== a.title ? a.body : "Kaynak yalnızca başlık sağladı.") +
-      '</div><p class="hint">Yayının sunduğu metin · ' +
+      esc(
+        a.body && a.body !== a.title
+          ? a.body
+          : a.archived
+            ? "Bu arşiv kaydında sadece başlık ve özgün yayın bağlantısı var."
+            : "Kaynak yalnızca başlık sağladı.",
+      ) +
+      '</div><p class="hint">' +
+      (a.archived ? "Arşiv · Türkçe seçki · " : "Yayının sunduğu metin · ") +
       esc(new URL(a.url).hostname) +
       '</p><div class="actions">' +
       button("visit", "Kaynağa git " + icon("out"), "", "primary") +
@@ -943,7 +1125,7 @@ function settings() {
         ) +
         button("reset", "Tüm yerel verileri sil", "", "danger"),
     ) +
-    '<p class="hint">Yalın 1.1 · ' +
+    '<p class="hint">Yalın 1.2 · ' +
     (native ? "iPhone" : extension ? "Windows" : portable ? "Tarayıcı" : "Çevrimdışı örnek") +
     " · Reklamsız ve yapay zekâsız. Kaynaklara doğrudan bağlanılır. X ve Instagram bağlı değil.</p>"
   );
@@ -1009,10 +1191,10 @@ async function update(force = false, only = null) {
         const { items, count } = parseFeed(xml, s);
         const now = Date.now();
         cache = combineFeed(cache, s, items, state.saved, now);
-        Object.assign(s, { last: now, error: "", count, passed: items.length });
+        Object.assign(s, { last: now, error: "", count, passed: items.length, offlineFile: false });
       } catch (e) {
         if (enabled(s))
-          s.error = /HTTP \d+|izin|RSS|XML|Tarayıcı/.test(e.message)
+          s.error = /HTTP \d+|izin|RSS|XML|tarayıcı|Tarayıcı/.test(e.message)
             ? e.message
             : "Bağlanılamadı. Tekrar dene.";
       } finally {
@@ -1025,19 +1207,21 @@ async function update(force = false, only = null) {
   try {
     await Promise.all(Array.from({ length: native ? 1 : 4 }, worker));
   } finally {
-    const ids = new Set(cache.map((a) => a.id));
+    const ids = new Set([...cache, ...indexCards].map((a) => a.id));
     for (let k of ["read", "hidden"]) state[k] = state[k].filter((id) => ids.has(id));
     await persist(true);
     busy = false;
     if (view !== "settings") render();
-    const added = visible.filter((a) => !previous.has(a.id)).length;
+    const added = readingPool().filter((a) => !a.archived && !previous.has(a.id)).length;
     const failures = jobs.filter((s) => s.error && enabled(s)).length;
     if (force || added || failures)
       toast(
         (added
           ? added + " yeni içerik"
           : failures === jobs.length
-            ? "Önceki bülten korundu"
+            ? cache.some((a) => src(a.sid) && enabled(src(a.sid)))
+              ? "Önceki kayıtlar korundu"
+              : "Canlı içerik alınamadı"
             : "Yeni içerik yok") + (failures ? " · " + failures + " yayın alınamadı" : ""),
       );
     if (queued) {
@@ -1107,7 +1291,10 @@ function restore(raw) {
   orig.theme = p.theme === "dark" ? "dark" : "light";
   orig.started = true;
   let articles = [];
-  const preview = !p.sources.some((s) => s.last) && data.cache.every((a) => sampleTitles.has(a.title));
+  const preview =
+    data.cache.length > 0 &&
+    !p.sources.some((s) => s.last) &&
+    data.cache.every((a) => sampleTitles.has(a.title));
   if (preview) {
     for (let k of ["saved", "read", "hidden"]) orig[k] = [];
   }
@@ -1120,6 +1307,7 @@ function restore(raw) {
         sid: s.id,
         title: a.title,
         body: a.body,
+        archived: !!a.archived,
         url: a.url,
         date: Number(a.date) || 0,
         id:
@@ -1232,6 +1420,7 @@ document.addEventListener("click", async (e) => {
     busy &&
     [
       "reset",
+      "xml",
       "import",
       "restore",
       "remove",
@@ -1249,6 +1438,12 @@ document.addEventListener("click", async (e) => {
   }
   try {
     switch (k) {
+      case "localHelp":
+        return localHelp();
+      case "exportIds":
+        return selectionFile();
+      case "xml":
+        return chooseXML();
       case "nav":
         navigate(v);
         if (selecting && ["home", "people", "compass"].includes(v)) {
@@ -1377,7 +1572,11 @@ document.addEventListener("click", async (e) => {
       case "detailSave": {
         let a = k === "save" ? visible[+v] : selected;
         state.saved = toggle(state.saved, a.id);
-        persist();
+        if (a.archived) {
+          cache = cache.filter((x) => x.id !== a.id);
+          if (state.saved.includes(a.id)) cache.push(a);
+          persist(true);
+        } else persist();
         toast(state.saved.includes(a.id) ? "Kaydedildi" : "Kayıt kaldırıldı");
         if (k === "detailSave") dialog.close();
         break;
