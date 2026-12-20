@@ -4,8 +4,10 @@ const $ = (s) => document.querySelector(s),
   dialog = $("#dialog");
 const defaults = () => ({
   version: 1,
+  catalog: 2,
+  interval: 120,
   started: false,
-  sources: JSON.parse(JSON.stringify(presets)),
+  sources: presets.map((s) => ({ ...s, on: portable ? webIds.includes(s.id) : s.on })),
   categories: Object.keys(cats),
   exclude: "",
   favorites: [],
@@ -29,6 +31,7 @@ let state,
   person = "",
   page = 0,
   q = "",
+  stream = "Hepsi",
   unread = false,
   busy = false,
   progress = "",
@@ -144,6 +147,7 @@ function persist(all = false) {
   return pending;
 }
 function navigate(key) {
+  stream = "Hepsi";
   view = key;
   page = 0;
   topic = category = person = q = "";
@@ -172,38 +176,210 @@ function intro() {
     scene() +
     '</div><div class="introBody">' +
     brand +
-    '<h1>Ne okumak istersin?</h1><p>Yalnızca seçtiğin yayınlardan, günde bir kez hazırlanan kişisel bülten. Süre ve içerik sınırı yok.</p><div class="chips wrap">' +
+    (demo ? "" : button("import", "Önceki seçimlerimi aktar", "", "btn wide")) +
+    '<h1>Ne okumak istersin?</h1><p>Yalnızca seçtiğin yayınlardan, otomatik güncellenen kişisel bülten. Süre ve içerik sınırı yok.</p><div class="chips wrap">' +
     Object.entries(cats)
       .map(([k, v]) => chip("categorySet", v, k, state.categories.includes(k)))
       .join("") +
     "</div><details open><summary>Başlangıç kaynakları · " +
     active.length +
     "</summary>" +
-    state.sources
-      .slice(0, 7)
+    (portable ? state.sources.filter((s) => webIds.includes(s.id)) : state.sources.slice(0, 7))
       .map((s) => row(s.name, "", sw("toggleSource", s.id, s.on, s.name)))
       .join("") +
     '</details><p class="hint">' +
     (demo
       ? "Çevrimdışı tanıtımda örnek yazılar bulunur."
-      : "Seçtiğin yayınlara doğrudan bağlanılır. Filtre, gündem ve tartışma içeren yazıları elemeye çalışır. Hata yapabilir.") +
+      : "Seçtiğin yayınlara doğrudan bağlanılır. Siyasi içerik filtresi hata yapabilir.") +
     "</p>" +
     button("start", "Bültenimi aç " + icon("arrow"), "", "primary wide") +
+    (portable
+      ? '<p class="hint">Tarayıcı sürümü bazı yayınlara erişebilir. Tüm yayınları denemek için Windows uzantısını veya Scriptable’ı kullan.</p>'
+      : "") +
     button("setup", "Diğer kaynakları ve kişileri seç", "", "link wide") +
     "</div></div></main>"
   );
 }
+const intervals = [15, 30, 60, 120, 360, 1440];
+const webIds = ["f108", "f104", "f0", "f15", "f118", "f6", "f19", "f122", "f134"];
+const bundles = [
+  ["Yazarlar ve kanalları", ["f41", "f24", "f19", "f17", "f6", "f40"]],
+  ["Türkçe teknoloji", ["f10", "f11", "f27", "f108", "f110", "f114", "f100", "f112"]],
+  ["Yapay zekâ", ["f4", "f104", "f5", "f16", "f116", "f117", "f118", "f134"]],
+  ["Bilim ve uzay", ["f26", "f25", "f103", "f15", "f0", "f2", "f35", "f120"]],
+  ["Ekonomi", ["f8", "f12", "f102"]],
+  ["Araştırmacılar ve yazarlar", ["f19", "f6", "f122", "f130", "f132", "f24"]],
+  ["Bilim kanalları", ["f41", "f17", "f135", "f136", "f137", "f138", "f139", "f140"]],
+];
+if (portable) bundles.unshift(["Tarayıcıda denenmiş yayınlar", webIds]);
+function migrate(p) {
+  const prior = p.catalog ?? 1;
+  if (prior < 2) {
+    for (const x of presets)
+      if (/^f1\d\d$/.test(x.id) && !p.sources.some((s) => s.id === x.id || s.url === x.url))
+        p.sources.push({ ...x, on: false });
+  }
+  p.catalog = 2;
+  if (!intervals.includes(p.interval)) p.interval = 120;
+  return p;
+}
+function syncCaption() {
+  return state.auto
+    ? state.interval === 1440
+      ? "Günde bir"
+      : state.interval < 60
+        ? state.interval + " dk."
+        : state.interval / 60 + " sa."
+    : "Elle";
+}
+function clock(n) {
+  return new Date(n).toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
+}
 function info() {
-  if (demo) return "Çevrimdışı örnek";
+  if (demo) return "Çevrimdışı örnek · Canlı haber almaz";
   if (busy) return progress;
   if (state.paused > Date.now()) return "Duraklatıldı";
   let active = state.sources.filter(enabled),
     err = active.filter((s) => s.error).length;
+  if (!active.length) return "Etkin kaynak yok";
   if (err) return err + " kaynağa ulaşılamadı";
-  if (!active.length) return "Kaynak seç";
-  if (active.some((s) => !s.last || day(s.last) !== today())) return "Güncelleme bekliyor";
-  return "Bugünkü bülten hazır";
+  const waiting = active.filter((s) => !s.last).length;
+  if (waiting) return waiting + " kaynak bekliyor";
+  let last = Math.max(...active.map((s) => s.last));
+  return "Son kontrol " + (day(last) === today() ? "" : dateShort(last) + " ") + clock(last);
 }
+function statusLine() {
+  let active = state.sources.filter(enabled);
+  if (demo)
+    return (
+      '<div class="syncbar demo"><div class="grow"><strong>Çevrimdışı örnek</strong><small>Bu dosya canlı yayın almaz. Seçimlerini yedekleyip kurulu sürüme taşıyabilirsin.</small></div>' +
+      button("export", "Yedek al") +
+      "</div>"
+    );
+  if (state.paused > Date.now()) return row("Duraklatıldı", "", button("resume", "Devam et"));
+  return (
+    '<div class="syncbar"><div class="grow"><strong id="status" role="status">' +
+    esc(info()) +
+    "</strong><small>" +
+    active.length +
+    " etkin yayın · " +
+    (state.auto ? "Otomatik · " : "") +
+    syncCaption() +
+    "</small></div>" +
+    (active.length
+      ? button(
+          "update",
+          icon("refresh") + (busy ? "Alınıyor" : "Yenile"),
+          "",
+          "primary refresh" + (busy ? " working" : ""),
+          "Tüm etkin kaynakları yenile",
+        ).replace("<button", busy ? "<button disabled" : "<button")
+      : button("packages", "Kaynak seç", "", "primary")) +
+    '<progress id="progress" ' +
+    (busy ? "" : "hidden") +
+    ' max="' +
+    Math.max(1, totalJobs) +
+    '" value="' +
+    doneJobs +
+    '"></progress></div>' +
+    (!busy && active.some((s) => s.error)
+      ? '<div class="warn">' +
+        (view === "rss"
+          ? button("sourceTab", "Hatalı kaynakları gör", "Sorunlu", "link")
+          : button("errors", "Hatalı kaynakları gör", "", "link")) +
+        button("retry", "Yalnızca hatalıları dene", "", "link") +
+        "</div>"
+      : "") +
+    (portable && view === "rss"
+      ? '<p class="hint">Tarayıcı bazı yayınların indirilmesine izin vermeyebilir. YouTube dahil tüm kaynakları denemek için Windows uzantısını veya Scriptable’ı kullan.</p>'
+      : "")
+  );
+}
+function lineStatus(s) {
+  if (!s.on) return "";
+  if (social(s) && !state.social) return "Sosyal kaynaklar kapalı";
+  if (demo) return "Örnek sürüm · Canlı indirme kapalı";
+  if (fetching.has(s.id)) return "Alınıyor…";
+  if (s.error) return s.error + (s.last ? " · Önceki kayıtlar korundu" : "");
+  if (!s.last) return busy || selecting ? "Sırada" : "Yenile ile getir";
+  const shown = visible.filter((a) => a.sid === s.id).length;
+  const time = (day(s.last) === today() ? "" : dateShort(s.last) + " ") + clock(s.last);
+  if (s.count === 0) return time + " · Yayın boş" + (shown ? " · " + shown + " eski kayıt" : "");
+  let suffix =
+    s.count != null && s.passed != null ? s.count + " geldi · " + s.passed + " filtreden geçti · " : "";
+  return time + " · " + suffix + shown + " görünür";
+}
+function packages() {
+  const options = bundles
+    .map(([label, ids], i) => {
+      const members = ids.map(src).filter(Boolean),
+        missing = members.filter((s) => !s.on);
+      return row(
+        label,
+        unique(members.map((s) => s.name)).join(", "),
+        missing.length ? button("bundle", "+" + missing.length + " ekle", i, "btn") : icon("check"),
+      );
+    })
+    .join("");
+  modal(
+    "Kaynak koleksiyonları",
+    '<p class="hint">Pakete dokunarak yayınları birlikte açabilirsin. Seçtiklerin korunur. Yayınları tek tek de kapatabilirsin.</p>' +
+      options,
+  );
+}
+function highlightsHTML(list) {
+  let picks = highlights(list, state);
+  if (!picks.length) return "";
+  return (
+    '<div class="sectionHead"><h2>' +
+    icon("spark") +
+    " Öne çıkanlar</h2>" +
+    button("interests", "İlgi alanlarım " + icon("settings"), "", "link") +
+    '</div><div class="features">' +
+    picks
+      .map((a) => {
+        let s = src(a.sid);
+        return button(
+          "read",
+          cover(a) +
+            '<div class="featureText"><small>' +
+            esc(s.person || s.name) +
+            "</small><strong>" +
+            esc(a.title) +
+            "</strong><span>" +
+            esc(a.tags[0]) +
+            " · " +
+            dateShort(a.date) +
+            "</span></div>",
+          visible.indexOf(a),
+          "feature",
+        );
+      })
+      .join("") +
+    "</div>"
+  );
+}
+let doneJobs = 0,
+  totalJobs = 0,
+  queued = false,
+  fetching = new Set();
+function canAuto() {
+  return (
+    state?.started &&
+    !demo &&
+    state.auto &&
+    !loadError &&
+    state.paused <= Date.now() &&
+    !selecting &&
+    !document.hidden &&
+    !dialog.open &&
+    view !== "settings"
+  );
+}
+function automatic() {
+  if (!busy && canAuto() && state.sources.some((s) => enabled(s) && due(s, state))) update(false);
+}
+
 function render() {
   document.documentElement.dataset.theme = state.theme;
   if (!state.started) {
@@ -256,27 +432,7 @@ function empty(title, desc, btn = "") {
     "</div>"
   );
 }
-function statusLine() {
-  return (
-    '<div class="status">' +
-    icon("shield") +
-    '<span id="status">' +
-    esc(info()) +
-    "</span>" +
-    (!demo &&
-    !busy &&
-    state.sources.some((s) => enabled(s) && (s.error || day(s.last || 0) !== today())) &&
-    state.paused <= Date.now()
-      ? button(
-          "update",
-          state.sources.some((s) => enabled(s) && s.last) ? "Eksikleri getir" : "Bülteni getir",
-          "",
-          "link",
-        )
-      : "") +
-    "</div>"
-  );
-}
+
 function reader() {
   const saved = view === "bookmark",
     people = view === "people",
@@ -298,10 +454,13 @@ function reader() {
       "</div>";
     list = list.filter((a) => src(a.sid).person && (!person || src(a.sid).person === person));
     if (!names.length)
-      return empty(
-        "Kimi takip etmek istersin?",
-        "Bir kişinin blogunu, kanalını ve diğer yayınlarını aynı yerde oku.",
-        button("persons", "Kişileri seç", "", "primary"),
+      return (
+        statusLine() +
+        empty(
+          "Kimi takip etmek istersin?",
+          "Bir kişinin blogunu, kanalını ve diğer yayınlarını aynı yerde oku.",
+          button("persons", "Kişileri seç", "", "primary"),
+        )
       );
     head += row(
       person || "Takip ettiklerin",
@@ -356,15 +515,24 @@ function reader() {
     }
     head += '<p class="hint">' + esc(caption) + "</p>";
   }
+  if (view === "home" || people) head = statusLine() + head;
   if (view === "home") {
-    head =
-      '<div class="banner">' +
-      scene() +
-      '<div><span class="eyebrow">GÜNLÜK SEÇKİ</span><h2>' +
-      state.sources.filter(enabled).length +
-      " kaynaktan<br>kişisel bültenin</h2>" +
-      statusLine() +
-      "</div></div>";
+    if (stream === "Kişilerim") list = list.filter((a) => src(a.sid).person);
+    if (stream === "İlgi alanlarım") list = personalized(list, state);
+    if (stream === "Son 24 saat") list = list.filter((a) => a.date >= Date.now() - 86400000);
+    if (stream === "Videolar") list = list.filter((a) => src(a.sid).kind === "YouTube");
+    if (!q && !topic && !category && !unread && page === 0 && stream === "Hepsi")
+      head += highlightsHTML(list);
+    head +=
+      '<div class="sectionHead"><h2>Haberler ve yazılar</h2>' +
+      button("packages", icon("add") + " Kaynak ekle", "", "link") +
+      "</div>";
+    head +=
+      '<div class="chips streams">' +
+      ["Hepsi", "Kişilerim", "İlgi alanlarım", "Son 24 saat", "Videolar"]
+        .map((x) => chip("stream", x, x, stream === x))
+        .join("") +
+      "</div>";
   }
   if (state.paused > Date.now() && !saved)
     return empty(
@@ -419,6 +587,15 @@ function reader() {
         "Eşleşen yazı yok",
         "Filtreleri temizleyerek diğer içeriklere dönebilirsin.",
         button("clear", "Filtreleri temizle"),
+      );
+    else if (view === "home" && stream !== "Hepsi")
+      cards = empty(
+        "Bu seçimde içerik bulunamadı",
+        "İlgi alanlarını belirleyebilir veya farklı yayınlar açabilirsin.",
+        button(
+          stream === "İlgi alanlarım" ? "interests" : "packages",
+          stream === "İlgi alanlarım" ? "İlgi alanlarını seç" : "Yayınları keşfet",
+        ),
       );
     else if (saved)
       cards = empty(
@@ -500,9 +677,10 @@ function article(a, i) {
       '<div class="meta">' +
         mark(s) +
         "<strong>" +
-        esc(s.name) +
+        esc(s.person || s.name) +
         "</strong><span>·</span>" +
         dateShort(a.date) +
+        (a.date && Date.now() - a.date < 86400000 ? " " + clock(a.date) : "") +
         (read ? icon("check") : "") +
         "</div><h3>" +
         esc(a.title) +
@@ -563,13 +741,15 @@ function detail(i) {
   );
 }
 function sources() {
-  let tabs = ["Hepsi", "Etkin", "Kişiler", "Eklediklerim"];
+  let tabs = ["Hepsi", "Etkin", "Kişiler", "Eklediklerim", "Yeni", "Sorunlu"];
   let filtered = state.sources.filter(
     (s) =>
       sourceTab === tabs[0] ||
       (sourceTab === tabs[1] && enabled(s)) ||
       (sourceTab === tabs[2] && s.person) ||
-      (sourceTab === tabs[3] && s.id.startsWith("u")),
+      (sourceTab === tabs[3] && s.id.startsWith("u")) ||
+      (sourceTab === tabs[4] && /^f1\d\d$/.test(s.id)) ||
+      (sourceTab === tabs[5] && enabled(s) && s.error),
   );
   return (
     (selecting
@@ -577,6 +757,14 @@ function sources() {
         button("nav", "Seçtiklerimle devam et " + icon("arrow"), "home", "primary") +
         "</div>"
       : statusLine()) +
+    row(
+      "Yayın kataloğu",
+      state.sources.length +
+        " kaynak · " +
+        unique(state.sources.filter((s) => s.person).map((s) => s.person)).length +
+        " kişi ve kanal",
+      button("packages", "Toplu ekle", "", "btn"),
+    ) +
     '<div class="chips">' +
     tabs.map((n) => chip("sourceTab", n, n, n === sourceTab)).join("") +
     '</div><div class="box feedlist">' +
@@ -584,19 +772,7 @@ function sources() {
       .map((s) => {
         let desc =
           s.kind + " · " + cats[s.cat] + (s.person && s.person !== s.name ? " · " + s.person : "");
-        let status =
-          s.on && social(s) && !state.social
-            ? "Sosyal kaynaklar kapalı"
-            : !s.on
-              ? ""
-              : s.error
-                ? s.error
-                : s.last
-                  ? dateShort(s.last) +
-                    " · " +
-                    cache.filter((a) => a.sid === s.id && allowed(a, s, state)).length +
-                    " içerik"
-                  : "Henüz alınmadı";
+        let status = lineStatus(s);
         return (
           '<div class="row">' +
           mark(s) +
@@ -608,12 +784,20 @@ function sources() {
               esc(desc) +
               "</small>" +
               (status
-                ? '<small class="' + (s.error ? "error" : "ok") + '">' + esc(status) + "</small>"
+                ? '<small data-source-status="' +
+                  esc(s.id) +
+                  '" class="' +
+                  (s.error ? "error" : "ok") +
+                  '">' +
+                  esc(status) +
+                  "</small>"
                 : ""),
             s.id,
             "grow edit",
           ) +
-          ib("edit", "settings", "Kaynağı düzenle", s.id) +
+          (enabled(s) && !demo && !busy && !selecting && state.paused <= Date.now()
+            ? ib("single", "refresh", s.name + " yayınını yenile", s.id, "single")
+            : ib("edit", "settings", "Kaynağı düzenle", s.id)) +
           sw("toggleSource", s.id, s.on, s.name + " · " + s.kind) +
           "</div>"
         );
@@ -695,7 +879,25 @@ function settings() {
           .map(([k, v]) => chip("categorySet", v, k, state.categories.includes(k)))
           .join("") +
         "</div>" +
-        control("auto", "Günde bir kez getir", "Günün ilk açılışında. Sürekli yenileme yok.") +
+        control(
+          "auto",
+          "Otomatik güncelle",
+          "Açılışta, uygulamaya dönünce ve açık kaldığı sürece zamanı gelen yayınları denetle.",
+        ) +
+        (state.auto
+          ? '<label>Kontrol sıklığı<select name="interval">' +
+            intervals
+              .map((t) =>
+                opt(
+                  String(t),
+                  t === 1440 ? "Günde bir" : t < 60 ? t + " dakikada bir" : t / 60 + " saatte bir",
+                  String(state.interval),
+                ),
+              )
+              .join("") +
+            "</select></label>"
+          : "") +
+        "<small>Yenile düğmesi süreyi beklemeden çalışır. Uygulama kapalıyken indirme yapılmaz.</small>" +
         control(
           "social",
           "Sosyal kaynaklar",
@@ -741,8 +943,8 @@ function settings() {
         ) +
         button("reset", "Tüm yerel verileri sil", "", "danger"),
     ) +
-    '<p class="hint">Yalın 1.0 · ' +
-    (native ? "iPhone" : extension ? "Windows" : "Çevrimdışı örnek") +
+    '<p class="hint">Yalın 1.1 · ' +
+    (native ? "iPhone" : extension ? "Windows" : portable ? "Tarayıcı" : "Çevrimdışı örnek") +
     " · Reklamsız ve yapay zekâsız. Kaynaklara doğrudan bağlanılır. X ve Instagram bağlı değil.</p>"
   );
 }
@@ -757,63 +959,106 @@ function confirmBox(title, text, cmd, val = "") {
       "</div>",
   );
 }
-async function update(force = false) {
-  if (busy || !state.started || state.paused > Date.now() || demo) return;
-  let jobs = state.sources.filter(
-    (s) =>
-      enabled(s) && (!s.last || day(s.last) !== today()) && (force || day(s.attempt || 0) !== today()),
-  );
+async function update(force = false, only = null) {
+  if (!state.started || loadError || state.paused > Date.now() || demo) return;
+  if (busy) {
+    queued = true;
+    return;
+  }
+  const jobs = state.sources.filter((s) => enabled(s) && (!only || only(s)) && (force || due(s, state)));
   if (!jobs.length) {
     render();
     return;
   }
+  const previous = new Set(visible.map((a) => a.id));
   busy = true;
-  let done = 0;
+  doneJobs = 0;
+  totalJobs = jobs.length;
   const tick = () => {
-    progress = "Yayınlar alınıyor · " + done + " / " + jobs.length;
-    if ($("#status")) $("#status").textContent = progress;
+    progress = "Yayınlar alınıyor · " + doneJobs + " / " + totalJobs;
+    const status = $("#status");
+    if (status) status.textContent = progress;
+    const bar = $("#progress");
+    if (bar) bar.value = doneJobs;
+    if (view === "rss")
+      for (const el of document.querySelectorAll("[data-source-status]")) {
+        const s = src(el.dataset.sourceStatus);
+        if (s) {
+          el.textContent = lineStatus(s);
+          el.className = s.error ? "error" : "ok";
+        }
+      }
   };
   tick();
   render();
-  let pendingJobs = jobs.slice();
+  const pendingJobs = jobs.slice();
   async function worker() {
     while (pendingJobs.length) {
-      let s = pendingJobs.shift();
-      s.attempt = Date.now();
-      if (!enabled(s) || src(s.id) !== s) continue;
-      try {
-        let xml = await download(s.url),
-          { items, count } = parseFeed(xml, s);
-        if (!enabled(s) || src(s.id) !== s) continue;
-        let keep = new Set(items.map((a) => a.id));
-        let cutoff = Date.now() - 14 * 86400000;
-        cache = cache
-          .filter(
-            (a) =>
-              a.sid !== s.id || (!keep.has(a.id) && (state.saved.includes(a.id) || a.date > cutoff)),
-          )
-          .concat(items);
-        s.last = Date.now();
-        s.error = "";
-        s.count = count;
-      } catch (e) {
-        s.error = /HTTP \d+|izin|RSS|XML/.test(e.message) ? e.message : "Bağlanılamadı. Tekrar dene.";
+      const s = pendingJobs.shift();
+      if (!enabled(s) || src(s.id) !== s) {
+        doneJobs++;
+        tick();
+        continue;
       }
-      done++;
+      s.attempt = Date.now();
+      fetching.add(s.id);
       tick();
+      try {
+        const xml = await download(s.url);
+        if (!enabled(s) || src(s.id) !== s) continue;
+        const { items, count } = parseFeed(xml, s);
+        const now = Date.now();
+        cache = combineFeed(cache, s, items, state.saved, now);
+        Object.assign(s, { last: now, error: "", count, passed: items.length });
+      } catch (e) {
+        if (enabled(s))
+          s.error = /HTTP \d+|izin|RSS|XML|Tarayıcı/.test(e.message)
+            ? e.message
+            : "Bağlanılamadı. Tekrar dene.";
+      } finally {
+        fetching.delete(s.id);
+        doneJobs++;
+        tick();
+      }
     }
   }
   try {
     await Promise.all(Array.from({ length: native ? 1 : 4 }, worker));
   } finally {
-    busy = false;
-    let ids = new Set(cache.map((a) => a.id));
+    const ids = new Set(cache.map((a) => a.id));
     for (let k of ["read", "hidden"]) state[k] = state[k].filter((id) => ids.has(id));
     await persist(true);
-    render();
-    if (jobs.some((s) => s.error)) toast("Bazı yayınlar alınamadı. Önceki içerikler korundu.");
+    busy = false;
+    if (view !== "settings") render();
+    const added = visible.filter((a) => !previous.has(a.id)).length;
+    const failures = jobs.filter((s) => s.error && enabled(s)).length;
+    if (force || added || failures)
+      toast(
+        (added
+          ? added + " yeni içerik"
+          : failures === jobs.length
+            ? "Önceki bülten korundu"
+            : "Yeni içerik yok") + (failures ? " · " + failures + " yayın alınamadı" : ""),
+      );
+    if (queued) {
+      queued = false;
+      if (state.auto) await update(false);
+    }
   }
 }
+
+// Old offline previews exported their nine example stories along with preferences.
+const sampleTitles = new Set([
+  "Erken evrende bir kara delik çifti",
+  "Yapay zekâ ajanları kararlarını nasıl veriyor?",
+  "Mobil uygulama geliştirmek için yeni araçlar",
+  "Newton’ın hareket yasalarını gündelik hayatta gözlemlemek",
+  "Uluslararası yatırım pozisyonu verileri",
+  "Mistral’ın yeni yapay zekâ modelleri",
+  "Balinalar deniz ekosistemini nasıl besliyor?",
+  "OLED ekranlarda parlaklık nasıl ölçülür?",
+  "Haftalık faiz istatistikleri",
+]);
 function restore(raw) {
   let data = JSON.parse(raw),
     p = data.prefs,
@@ -849,6 +1094,9 @@ function restore(raw) {
     next.push(o);
   }
   orig.sources = next;
+  orig.catalog = p.catalog || 1;
+  orig.interval = p.interval;
+  migrate(orig);
   for (let k of ["read", "saved", "hidden", "categories", "favorites"])
     orig[k] = p[k].filter((v) => typeof v === "string");
   orig.categories = orig.categories.filter((v) => Object.hasOwn(cats, v));
@@ -859,7 +1107,11 @@ function restore(raw) {
   orig.theme = p.theme === "dark" ? "dark" : "light";
   orig.started = true;
   let articles = [];
-  for (let a of data.cache) {
+  const preview = !p.sources.some((s) => s.last) && data.cache.every((a) => sampleTitles.has(a.title));
+  if (preview) {
+    for (let k of ["saved", "read", "hidden"]) orig[k] = [];
+  }
+  for (let a of preview ? [] : data.cache) {
     let s = next.find((s) => s.id === a.sid);
     if (!s || !safeUrl(a.url) || typeof a.title !== "string" || typeof a.body !== "string") continue;
     let cls = classify(a.title, a.body, a.url.split("/").slice(3).join("/"), s.cat);
@@ -870,7 +1122,10 @@ function restore(raw) {
         body: a.body,
         url: a.url,
         date: Number(a.date) || 0,
-        id: s.id + "|" + a.url + "|" + fold(a.title),
+        id:
+          typeof a.id === "string" && a.id.startsWith(s.id + "|" + a.url + "|")
+            ? a.id
+            : s.id + "|" + a.url + "|" + fold(a.title),
         ...cls,
       });
   }
@@ -878,6 +1133,11 @@ function restore(raw) {
 }
 let restored = null;
 document.addEventListener("change", (e) => {
+  if (e.target.name === "interval" && intervals.includes(+e.target.value)) {
+    state.interval = +e.target.value;
+    persist();
+    toast("Kontrol sıklığı kaydedildi");
+  }
   if (e.target.name === "kind") addressHint();
 });
 document.addEventListener("submit", async (e) => {
@@ -956,7 +1216,8 @@ document.addEventListener("submit", async (e) => {
     persist();
     render();
     toast(demo ? "Örnekte canlı bağlantı kapalı" : "Kaynak kaydedildi");
-    if (!busy && item.on && !selecting && state.auto && (changed || !old || old.error)) update(true);
+    if (!busy && item.on && !selecting && state.auto && (changed || !old || old.error))
+      update(true, (x) => x.id === item.id);
   } catch (err) {
     error.textContent = err.message;
   }
@@ -978,7 +1239,7 @@ document.addEventListener("click", async (e) => {
       "wipe",
       "pause",
       "sleep",
-      "toggleSource",
+      "bundle",
       "setting",
       "new",
     ].includes(k)
@@ -993,6 +1254,7 @@ document.addEventListener("click", async (e) => {
         if (selecting && ["home", "people", "compass"].includes(v)) {
           selecting = false;
           if (state.auto) update(false);
+          else render();
         }
         return;
       case "close":
@@ -1011,6 +1273,41 @@ document.addEventListener("click", async (e) => {
         persist();
         navigate("home");
         return update(true);
+      case "stream":
+        stream = v;
+        topic = category = q = "";
+        unread = false;
+        page = 0;
+        break;
+      case "interests":
+        navigate("compass");
+        return;
+      case "errors":
+        navigate("rss");
+        sourceTab = "Sorunlu";
+        break;
+      case "retry":
+        return update(true, (x) => !!x.error);
+      case "single":
+        if (s && extension && s.id.startsWith("u") && !(await permit(s.url)))
+          return toast("Erişim izni verilmedi.");
+        return update(true, (x) => x.id === v);
+      case "packages":
+        return packages();
+      case "bundle": {
+        const members = bundles[+v][1].map(src).filter((x) => x && !x.on);
+        members.forEach((x) => (x.on = true));
+        dialog.close();
+        persist();
+        render();
+        if (!selecting && state.auto && !demo) update(false);
+        toast(
+          members.length +
+            " kaynak eklendi" +
+            (!state.social && members.some(social) ? " · Sosyal kaynaklar ayarlardan kapalı" : ""),
+        );
+        return;
+      }
       case "update":
         selecting = false;
         return update(true);
@@ -1140,7 +1437,7 @@ document.addEventListener("click", async (e) => {
       case "setting":
         state[v] = !state[v];
         persist();
-        if (v === "social" && state.social && state.auto) update();
+        if ((v === "auto" || (v === "social" && state.social)) && state.auto && !selecting) update();
         break;
       case "theme":
         state.theme = state.theme === "dark" ? "light" : "dark";
@@ -1181,7 +1478,10 @@ document.addEventListener("click", async (e) => {
         if (state.auto) update();
         return;
       case "export":
-        return await backup({ prefs: state, cache });
+        return await backup({
+          prefs: state,
+          cache: demo && !state.sources.some((s) => s.last) ? [] : cache,
+        });
       case "import":
         restored = restore(await chooseFile());
         return confirmBox(
@@ -1199,6 +1499,7 @@ document.addEventListener("click", async (e) => {
         restored = null;
         await persist(true);
         navigate("home");
+        if (state.auto) await update(false);
         return;
       case "reset":
         return confirmBox(
@@ -1225,7 +1526,7 @@ dialog.addEventListener("close", () => {
 });
 async function boot() {
   try {
-    state = (await readData("prefs")) || defaults();
+    state = migrate((await readData("prefs")) || defaults());
     cache = (await readData("cache")) || [];
     if (demo && !state.started && typeof example !== "undefined") {
       state.started = true;
@@ -1234,7 +1535,7 @@ async function boot() {
     }
     render();
     app.removeAttribute("aria-busy");
-    if (state.started && state.auto) await update();
+    if (canAuto()) await update();
   } catch (e) {
     loadError = true;
     app.textContent =
@@ -1242,23 +1543,10 @@ async function boot() {
     console.error(e);
   }
 }
-// A tab or a WebView may still be open on the next day. Never refresh on a timer.
-document.addEventListener("visibilitychange", () => {
-  if (
-    document.hidden ||
-    !state?.started ||
-    !state.auto ||
-    dialog.open ||
-    selecting ||
-    busy ||
-    view !== "home"
-  )
-    return;
-  if (
-    state.sources.some(
-      (s) => enabled(s) && day(s.last || 0) !== today() && day(s.attempt || 0) !== today(),
-    )
-  )
-    update(false);
-});
+// Timer checks eligibility only. No polling while the user is reading a story.
+document.addEventListener("visibilitychange", automatic);
+window.addEventListener("focus", automatic);
+window.addEventListener("online", automatic);
+setInterval(automatic, 60000);
+
 boot();

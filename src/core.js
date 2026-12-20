@@ -68,53 +68,57 @@ function address(type, val) {
   return safeUrl(v);
 }
 const blocked =
-  /\b(?:siyas|politik|politic|geopolit|secim|sandik|iktidar|muhalefet|propaganda|protest|baskan|bakan|hukumet|devlet baskan|cumhurbaskan|meclis|milletvekil|tbmm|belediye|valilik|kayyum|parti(?:si|ler|li|den|ye|nin|miz|\b)|party\b|miting|koalisyon|diploma[st]|yaptirim|ambargo|darbe|multeci|gocmen|tartis|kutuplas|polemik|atism|skandal|kriz|boykot|tepki cek|tepki gos|tepkiler|elesti[r]|sucla|kavga|gerilim|isyan|hakaret|tehdit|cinayet|tecavuz|taciz|siddet|nefret|teror|savas|catis|saldir|asker|ordu\b|savunma sanayi|muhimmat|silah|bomba|fuze|siha|bayraktar|aselsan|roketsan|f 16|nato|casus|gozalti|tutuk|mahkeme|yargi|dava\b|istifa|din\b|dini\b|islam|hristiyan|yahudi|mezhep|irkci|kumar|bahis|magazin\b|dedikodu|reklam|sponsor|indirim|kupon|son dakika|sok\b|iddia|skandal|komplo|propagand|election|electoral|minister|senator|senate|congress|parliament|president|government|democrat|republican|campaign|diplomacy|sanction|immigration|activism|controvers|outrage|backlash|debate|scandal|dispute|conflict|terror|extremis|war\b|warfare|military|army\b|weapon|missile|defense|defence|attack|violence|killed|shooting|racis|religio|lawsuit|accused|outrage|gambling|rumour|rumor|breaking news|advertisement|trump|biden|musk\b|putin|zelensk|erdogan|imamoglu|kilicdaroglu|bahceli|netanyahu|israil|israel|gazze|gaza|filistin|palestin|ukrayna|ukrain|hamas|ak parti|akp\b|chp\b|mhp\b|dem parti|pkk\b)/;
+  /\b(?:siyas|referandum|anayasa|parlamento|kabine|secmen|yolsuz|sorusturma|ab komisyon|ideoloj|ideolog|halk oylamasi|agitasyon|provokasyon|white house|ballot|european commission|elected|invasion|genocide|politik|politic|geopolit|secim|sandik|iktidar|muhalefet|propaganda|protest|baskan|bakan|hukumet|devlet baskan|cumhurbaskan|meclis|milletvekil|tbmm|belediye|valilik|kayyum|parti(?:si|ler|li|den|ye|nin|miz|\b)|party\b|miting|koalisyon|diploma[st]|yaptirim|ambargo|darbe|multeci|gocmen|tartis|kutuplas|polemik|atism|skandal|kriz|boykot|tepki cek|tepki gos|tepkiler|elesti[r]|sucla|kavga|gerilim|isyan|hakaret|tehdit|cinayet|tecavuz|taciz|siddet|nefret|teror|savas|catis|saldir|asker|ordu\b|savunma sanayi|muhimmat|silah|bomba|fuze|siha|bayraktar|aselsan|roketsan|f 16|nato|casus|gozalti|tutuk|mahkeme|yargi|dava\b|istifa|din\b|dini\b|islam|hristiyan|yahudi|mezhep|irkci|kumar|bahis|magazin\b|dedikodu|reklam|sponsor|indirim|kupon|son dakika|sok\b|iddia|skandal|komplo|propagand|election|electoral|minister|senator|senate|congress|parliament|president|government|democrat|republican|campaign|diplomacy|sanction|immigration|activism|controvers|outrage|backlash|debate|scandal|dispute|conflict|terror|extremis|war\b|warfare|military|army\b|weapon|missile|defense|defence|attack|violence|killed|shooting|racis|religio|lawsuit|accused|outrage|gambling|rumour|rumor|breaking news|advertisement|trump|biden|musk\b|putin|zelensk|erdogan|imamoglu|kilicdaroglu|bahceli|netanyahu|israil|israel|gazze|gaza|filistin|palestin|ukrayna|ukrain|hamas|ak parti|akp\b|chp\b|mhp\b|dem parti|pkk\b)/;
 const subjects = [
   [
     "Yapay zekâ",
     "ai",
-    /\b(yapay zeka|artificial intelligence|ai\b|openai|anthropic|claude|gemini|gpt|chatgpt|microgpt|llms?\b|language model|dil model|neural net|sinir ag|deepmind|qwen|deep learning|makine ogren|machine learning|agentic|mistral|ollama|hugging face|transformer model)/,
+    /\b(yapay zeka|artificial intelligence|deepseek|gemma|llama|pytorch|tensorflow|makineli ogrenme|buyuk dil|uretken model|yapay sinir|goruntu isleme|dogal dil isleme|fine tuning|inference|reasoning model|diffusion model|neurips|rag\b|agent harness|model context protocol|codex|grok\b|copilot|multimodal|ai\b|openai|anthropic|claude|gemini|gpt|chatgpt|microgpt|llms?\b|language model|dil model|neural net|sinir ag|deepmind|qwen|deep learning|makine ogren|machine learning|agentic|mistral|ollama|hugging face|transformer model)/,
   ],
   [
     "Uzay",
     "sci",
-    /\b(uzay|yildiz|asteroi|evren|evrende|gezegen|teleskop|galaksi|uydu|kara delik|gunes sistemi|nasa|space|lunar|orbit|galax|planet|astronom|black hole|mars\b|webb\b|cosmic|stars?\b|uranus)/,
+    /\b(uzay|yildiz|asteroi|evren|evrende|gezegen|teleskop|galaksi|uydu|kara delik|gunes sistemi|nasa|spacex|roket|jupiter|saturn|yorunge|samanyolu|astronaut|exoplanet|astronomi|space|lunar|orbit|galax|planet|astronom|black hole|mars\b|webb\b|cosmic|stars?\b|uranus)/,
   ],
   [
     "Fizik ve matematik",
     "sci",
-    /\b(fizik|kuantum|matematik|kimya|kimyasal|molekul|sayilar|sayi kume|newton|mol\b|hareket yasa|parcacik|iletken|atom|quantum|physics|chemical|chemistry|particle|math|photon|gravity|molecule)/,
+    /\b(fizik|kuantum|matematik|kimya|kimyasal|molekul|sayilar|sayi kume|newton|mol\b|hareket yasa|parcacik|iletken|atom|quantum|physics|chemical|chemistry|geometri|cebir|teorem|istatistik|olasili[kğ]|calculus|algebra|equation|geometry|probability|superconduct|particle|math|photon|gravity|molecule)/,
   ],
   [
     "Yaşam bilimleri",
     "sci",
-    /\b(bilim|arastirma|ekosistem|okyanus|beyin|biyolo|genetik|hucre|doku\b|gozyasi|balina|deniz|orman|hayvan|bitki|evrim|flamingo|iklim|mikrop|arkeolo|dinozor|fosil|virus|protein|dna\b|rna\b|biology|research|neuron|science|brain|health|cell\b|ecology|evolution|climate|ocean|genome)/,
+    /\b(bilim|arastirma|ekosistem|okyanus|beyin|biyolo|genetik|hucre|doku\b|gozyasi|balina|deniz|orman|hayvan|bitki|evrim|flamingo|iklim|saglik|hastali|bakteri|biyoteknoloji|noro|evrimsel|canli tur|organizma|bagisiklik|mikrop|bacteria|organism|oxygen|hearts?\b|photosynthesis|fungi|immune|biotech|genomic|medical|cognitive|genetic|cancer|microbi|arkeolo|dinozor|fosil|virus|protein|dna\b|rna\b|biology|research|neuron|science|brain|health|cell\b|ecology|evolution|climate|ocean|genome)/,
   ],
   [
     "Donanım",
     "tech",
-    /\b(donanim|islemci|ekran|akilli saat|telefon|android|iphone|ipad|apple|bilgisayar|samsung|dizustu|cip\b|bellek|monitor|nvidia|amd\b|intel\b|gpu|cpu|hardware|chip|oled|laptop|smartphone)/,
+    /\b(donanim|bilisim|5g\b|6g\b|ram\b|ssd\b|kamera|tablet|xiaomi|huawei|macbook|qualcomm|snapdragon|grafik kart|anakart|akilli gozluk|laptop|semiconductor|raspberry pi|islemci|ekran|akilli saat|telefon|android|iphone|ipad|apple|bilgisayar|samsung|dizustu|cip\b|bellek|monitor|nvidia|amd\b|intel\b|gpu|cpu|hardware|chip|oled|laptop|smartphone)/,
   ],
   [
     "Yazılım",
     "tech",
-    /\b(yazilim|uygulama|gelistirici|programlama|acik kaynak|github|linux|android|windows|ios\b|macos|tarayici|siber|veri taban|veritabani|internet|teknoloji|software|technology|database|dataset|datasette|python|javascript|open source|developer|coding|programming|api\b|sql|rust\b|safari|chrome|microsoft|google|mozilla)/,
+    /\b(yazilim|sistem tasarim|backend|frontend|web gelistir|algoritma|kodlama|kubernetes|docker|typescript|react\b|open source|data science|veri bilimi|veri analiz|veri muhendis|saas|erp\b|cloud computing|architecture pattern|database|debugging|scripting|swift\b|postgres|devops|refactor|computer science|algorithm|software engineering|uygulama|gelistirici|programlama|acik kaynak|github|linux|android|windows|ios\b|macos|tarayici|siber|veri taban|veritabani|internet|teknoloji|software|technology|database|dataset|datasette|python|javascript|open source|developer|coding|programming|api\b|sql|rust\b|safari|chrome|microsoft|google|mozilla)/,
   ],
   [
     "Enerji ve robotik",
     "tech",
     /\b(robot|otomasyon|elektrikli|otomobil|batarya|enerji|gunes panel|ruzgar turbin|sarj|sensor|pil\b|hidrojen|energy|battery|electric|solar|automation|aerospace)/,
   ],
-  ["Girişimler", "eco", /\b(girisim|startup|fintech|e ticaret|yatirim turu|venture capital|funding)/],
+  [
+    "Girişimler",
+    "eco",
+    /\b(girisim|startup|yatirim al|ecommerce|kitle fonlamasi|fintech|e ticaret|yatirim turu|venture capital|funding)/,
+  ],
   [
     "Ekonomik veriler",
     "eco",
-    /\b(ekonomi|enflasyon|faiz|istihdam|issizli|ihracat|ithalat|sanayi|uretim|tuketici|finans|tuik|tcmb|banka|yatirim|doviz|oden?meler|kredi|parasal|likidite|tasarruf|mevduat|tahvil|fiyat endeks|perakende|cari islem|buyume|dis ticaret|econom|inflation|interest rate|monetary|gdp\b|employment|finance|investment|productivity)/,
+    /\b(ekonomi|enflasyon|faiz|istihdam|issizli|ihracat|ithalat|sanayi|uretim|tuketici|finans|tuik|tcmb|banka|yatirim|doviz|oden?meler|kredi|parasal|likidite|tasarruf|mevduat|cari acik|sermaye|borsa|tu(fe|ik)|gayrisafi|maliyet|piyasa|ihrac|emek verimliligi|kapasite kullanim|is gucu|hasila|gsyh|makroekonom|stagflasyon|central bank|stock market|supply chain|recession|tahvil|fiyat endeks|perakende|cari islem|buyume|dis ticaret|econom|inflation|interest rate|monetary|gdp\b|employment|finance|investment|productivity)/,
   ],
 ];
 function topics(title, body) {
   let tags = subjects.filter((t) => t[2].test(title)).map((t) => t[0]);
-  if (!tags.length) tags = subjects.filter((t) => t[2].test(body.slice(0, 420))).map((t) => t[0]);
+  if (!tags.length) tags = subjects.filter((t) => t[2].test(body.slice(0, 1050))).map((t) => t[0]);
   return tags;
 }
 function classify(title, body, extra = "", sourceCat = "tech") {
@@ -293,4 +297,67 @@ function personalized(list, state) {
   return list
     .filter((a) => score(a) > 0 && !state.read.includes(a.id))
     .sort((a, b) => score(b) - score(a) || b.date - a.date);
+}
+
+// Stable identities keep read and saved flags intact when a publisher edits a headline.
+function combineFeed(cache, s, items, saved, now) {
+  const others = [],
+    prior = new Map(),
+    ids = new Set();
+  for (const a of cache) {
+    if (a.sid !== s.id) others.push(a);
+    else prior.set(a.url, a);
+  }
+  const next = [];
+  for (const a of items) {
+    if (ids.has(a.url)) continue;
+    ids.add(a.url);
+    const prev = prior.get(a.url);
+    next.push({ ...a, id: prev?.id || a.id, received: prev ? prev.received || 0 : now });
+  }
+  for (const a of prior.values())
+    if (!ids.has(a.url) && (saved.includes(a.id) || a.date > now - 14 * 86400000)) next.push(a);
+  return others.concat(next);
+}
+function due(s, prefs, now = Date.now()) {
+  if (!s.on || !prefs.auto || prefs.paused > now) return false;
+  if (s.error && s.attempt && now - s.attempt < Math.min(30, prefs.interval) * 60000) return false;
+  return (
+    !s.last ||
+    now - s.last >= prefs.interval * 60000 ||
+    (prefs.interval === 1440 && new Date(s.last).toDateString() !== new Date(now).toDateString())
+  );
+}
+function highlights(list, prefs, now = Date.now()) {
+  const chosen = [],
+    used = new Set(),
+    seen = new Set(prefs.read);
+  const byId = new Map(prefs.sources.map((s) => [s.id, s]));
+  const candidates = list.filter((a) => !seen.has(a.id));
+  const author = (a) => byId.get(a.sid)?.person || a.sid;
+  const recent = candidates.filter((a) => a.date > now - 7 * 86400000);
+  const base =
+    recent.length < 3
+      ? candidates
+      : new Set(recent.map(author)).size >= 3
+        ? recent
+        : candidates.filter((a) => a.date > now - 30 * 86400000);
+  const key = words(prefs.projects);
+  const featuredPool = new Set(base);
+  const priority = personalized(list, prefs).filter((a) => featuredPool.has(a));
+  function pick(pool) {
+    const a =
+      pool.find((a) => !used.has(author(a)) && !chosen.some((b) => b.cat === a.cat)) ||
+      pool.find((a) => !used.has(author(a))) ||
+      (pool === base ? pool.find((a) => !chosen.includes(a)) : null);
+    if (a && chosen.length < 3) {
+      chosen.push(a);
+      used.add(author(a));
+    }
+  }
+  if (key.length) pick(base.filter((a) => match(fold(a.title + " " + a.body.slice(0, 500)), key)));
+  if (priority.length) pick(priority);
+  pick(base.filter((a) => byId.get(a.sid)?.person));
+  for (let i = 0; i < 3; i++) pick(base);
+  return chosen;
 }

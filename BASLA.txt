@@ -1,5 +1,20 @@
-YALIN 1.0
+YALIN 1.1
 Kişisel ve yerel haber okuyucu
+
+ÖNİZLEMEDEN GEÇİŞ VE GÜNCELLEME
+
+• Eski önizleme açıkken Ayarlar > Yedek al ile Yalin-yedek.json dosyasını
+  kaydet. Canlı sürümde “Önceki seçimlerimi aktar” ile dosyayı seç.
+  Kurulumu tamamladıysan Ayarlar > Yedek yükle’yi kullan. Yükleme hedef
+  cihazdaki verilerin yerini alır. Örnek yazılar taşınmaz.
+• Eski seçimlerine ulaşamıyorsan Kaynaklar > Toplu ekle > Yazarlar ve
+  kanalları ile Barış Özcan, Mahfi Eğilmez, Andrej Karpathy ve Simon
+  Willison’ın altı yayınını birlikte açabilirsin.
+• Kurulu sürümden geçerken önce yedek al. Windows’ta aynı klasördeki
+  dosyaları güncelleyip uzantılar sayfasında Yeniden yükle’ye tıkla.
+  Yeni yayın adresleri için erişim izni istenebilir. iPhone’da Scriptable’ı
+  silmeden güncel betiği aç. Yeni yayınlar mevcut kurulumda kapalı eklenir.
+  Cihazlar arasında kendiliğinden eşitleme yapılmaz.
 
 iPHONE
 
@@ -34,16 +49,20 @@ WINDOWS
    adreslerine bağlantı izni gerekir. Tarayıcı geçmişini okumaz.
    Tarayıcıyı yönetilen bir kuruluş kısıtlıyorsa yükleme engellenebilir.
 
-Windows/index.html dosyası doğrudan açılmamalı. Çevrimdışı arayüzü
-görmek için ayrı Yalin-Ornek.html dosyasını masaüstü tarayıcısında aç.
-Tanıtımda örnek metinler var. Haber indirme kapalıdır. Örnek veriler
-uygulamanın gerçek verilerinden ayrıdır. Örneğin yedeğini gerçek
-uygulamaya yükleme.
+TARAYICIDA DENEME
+
+• ZIP’in ana klasöründeki Yalin.html dosyasını masaüstü tarayıcında aç.
+  Başlangıçta tarayıcıdan okunabilen dokuz yayın seçilidir. Yayıncı
+  erişim iznini değiştirebilir. YouTube gibi birçok yayın tarayıcıdan
+  doğrudan okunamaz. Kurulu sürüm en geniş erişimi sağlar.
+• Windows/index.html uzantıya aittir. Yalin-Ornek.html yalnızca dokuz
+  örnek yazı gösterir ve haber indirmez. Eski önizlemeden seçimlerini
+  taşımak için yukarıdaki adımları izle.
 
 İLK KULLANIM
 
 • İlk ekrandaki başlangıç seçimini değiştirebilirsin. Diğer yayınlar ve
-  dört örnek kişi için “Diğer kaynakları ve kişileri seç” yolunu izle.
+  kişiler için “Diğer kaynakları ve kişileri seç” yolunu izle.
 • Kaynaklar bölümünde bir yayın adına dokun. “Yalnızca bunlardan biri
   geçerse” alanına virgülle ayrılmış ifadeler yaz. Örneğin uzay, robot,
   yapay zekâ. İstenmeyen kelimeler her zaman önceliklidir.
@@ -56,12 +75,20 @@ uygulamaya yükleme.
   Blog, bülten ve podcast için erişime açık RSS/Atom adresi gerekir.
   Podcast ve video için yayın metni gelir. Otomatik oynatma yoktur.
   X, Instagram ve özel hesaplar bağlanmaz. Oturum anahtarı girme.
-• Bülten, ilk açılışta her seçili yayını doğrudan ister. Aynı gün başarıyla
-  alınan kaynak yeniden indirilmez. Bir sonraki gün açılışta veya Bültenim
-  ekranına geri gelindiğinde kontrol edilir. Uygulamanın kapalıyken
-  arka planda çalışması gerekmez. Otomatik alımı Ayarlar’dan kapatabilirsin.
-  Hata olursa “Eksikleri getir” düğmesi daha önce alınamayan yayınları dener.
-  Özel kaynağa izin hatası alırsan Kaynaklar’da kaynağı düzenleyip kaydet.
+• Bültenim’de Yenile tüm etkin yayınları hemen kontrol eder. Otomatik
+  güncelleme ilk açılışta, uygulamaya dönünce ve ön planda açıkken
+  zamanı gelen yayınları kontrol eder. Varsayılan aralık iki saattir.
+  Ayarlar > Kontrol sıklığı ile 15, 30 dakika, 1, 2, 6 saat veya günde
+  bir seçilebilir. Otomatik güncellemeyi kapatabilirsin. Uygulama
+  kapalıyken, okuma penceresinde veya ayarlardayken zamanlayıcı bekler.
+• Bir kaynak açınca otomatik güncelleme açıksa ilk indirme başlar.
+  Kaynaklar’da yenile simgesi yalnızca o yayını kontrol eder. Kaç kayıt
+  geldiğini, kaçının konu ve güvenlik filtresini geçtiğini ve kişisel
+  filtreler ile tekrarlar çıkarıldığında kaçının kaldığını burada gör.
+  “Yalnızca hatalıları dene” bağlantı hatalarını tekrar dener.
+• Kaynaklar > Toplu ekle ile 52 yayın arasından grupları aç. Öne çıkanlar
+  bölümünde üçe kadar okunmamış içerik gösterilir. Kişilerim, İlgi alanlarım,
+  Son 24 saat veya Videolar ile bültenini daraltabilirsin.
 • İnternet yoksa son başarılı indirmelerin cihazda kalır. Yayınların sunduğu
   başlık ve metin görüntülenir. Tam metin her kaynakta bulunmaz. Yalın dışına
   çıkmadan önce onay istenir. Dış sitelerdeki öneriler ve sayfa içeriği
@@ -99,7 +126,7 @@ istemiyorsan Wi-Fi kullan. Kaynak erişimi yayıncıya ve bulunduğun ağa bağl
 
 DOĞRULAMA
 
-23 yayın adresinden alınan 2.199 RSS/Atom kaydı tarayıcı ayrıştırıcısıyla
+52 yayın adresinden alınan 2.947 RSS/Atom kaydı tarayıcı ayrıştırıcısıyla
 test edildi. Bir yayın o sırada boştu. Filtreler nedeniyle bazı yayınlarda
 sonuç kalmayabilir. Kaydetme, arama, yedekleme, geri yükleme, çevrimdışı
 kullanım, kaynak ekleme ve filtreleme testleri Chromium’da iPhone ve Windows

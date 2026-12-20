@@ -1,7 +1,9 @@
 "use strict";
 const native = window.YALIN_IOS === true;
 const extension = location.protocol === "chrome-extension:";
-const demo = !native && !extension;
+const portable = !native && !extension && window.YALIN_WEB === true;
+const demo = !native && !extension && !portable;
+const localPrefix = portable ? "yalin_web_" : "yalin_";
 let queue = [],
   requests = new Map(),
   counter = 0,
@@ -41,8 +43,9 @@ function send(cmd, data = {}) {
 }
 const temp = new Map();
 function sampleRead(key) {
+  if (temp.has(key)) return temp.get(key);
   try {
-    return localStorage.getItem("yalin_" + key);
+    return localStorage.getItem(localPrefix + key);
   } catch {
     return temp.get(key);
   }
@@ -60,9 +63,11 @@ async function writeData(key, obj) {
   if (native) return send("write", { key, value });
   if (extension) return chrome.storage.local.set({ [key]: value });
   try {
-    localStorage.setItem("yalin_" + key, value);
+    localStorage.setItem(localPrefix + key, value);
+    temp.delete(key);
   } catch {
     temp.set(key, value);
+    if (portable) throw Error("Depolama dolu veya kapalı");
   }
 }
 function permissionOrigin(url) {
@@ -90,6 +95,10 @@ async function download(url) {
     if (!safeUrl(res.url)) throw Error("Yönlendirme geçersiz");
     if (Number(res.headers.get("content-length")) > 8000000) throw Error("Dosya çok büyük");
     return await res.text();
+  } catch (error) {
+    if (portable && error.name === "TypeError")
+      throw Error("Tarayıcı erişemedi. Uzantıyı veya Scriptable’ı dene.");
+    throw error;
   } finally {
     clearTimeout(tid);
   }

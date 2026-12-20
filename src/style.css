@@ -1016,3 +1016,240 @@ summary {
     padding: 0 8px;
   }
 }
+.syncbar,
+.sectionHead,
+.sectionHead h2,
+.warn {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+}
+.syncbar {
+  background: var(--soft);
+  border: 1px solid var(--line);
+  position: relative;
+  overflow: hidden;
+  padding: 14px 18px;
+  border-radius: 16px;
+  margin-bottom: 18px;
+}
+.syncbar strong {
+  font-size: 15px;
+  color: var(--green);
+}
+.syncbar small {
+  margin: 1px 0 0;
+  font-size: 13px;
+}
+.syncbar .refresh {
+  min-width: 110px;
+}
+.syncbar progress {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 4px;
+  accent-color: #199770;
+  border: 0;
+}
+.warn {
+  margin: -10px 0 18px;
+}
+.working .ico {
+  animation: turn 1.3s linear infinite;
+}
+@keyframes turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.sectionHead {
+  margin: 16px 0 10px;
+}
+.sectionHead h2 {
+  font-size: 19px;
+  letter-spacing: -0.45px;
+}
+.sectionHead .ico {
+  color: var(--green);
+}
+.features {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.feature {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  overflow: hidden;
+  text-align: left;
+  transition:
+    box-shadow 0.2s,
+    transform 0.2s;
+}
+.cover {
+  width: 100%;
+  height: 108px;
+  object-fit: cover;
+}
+.featureText {
+  padding: 13px 14px;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 6px;
+  max-width: 100%;
+}
+.featureText small,
+.featureText span {
+  font-size: 12px;
+  color: var(--muted);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+.featureText small {
+  margin: 0;
+  font-weight: 600;
+  color: var(--green);
+}
+.featureText strong {
+  line-height: 1.35;
+  letter-spacing: -0.25px;
+  font-size: 15px;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow-wrap: anywhere;
+}
+.featureText span {
+  display: block;
+  margin-top: auto;
+  padding-top: 5px;
+}
+.streams {
+  margin-bottom: 0;
+  border-bottom: 1px solid var(--line);
+  gap: 15px;
+}
+.streams .chip {
+  border: 0;
+  background: none;
+  color: var(--muted);
+  border-bottom: 2px solid transparent;
+  padding: 0 2px;
+  border-radius: 0;
+}
+.streams .active {
+  color: var(--green);
+  border-bottom-color: var(--green);
+  font-weight: 700;
+}
+.categories {
+  margin-top: 14px;
+}
+.rail {
+  padding-top: 0;
+}
+.feedlist .single {
+  color: var(--green);
+}
+.feedlist .row {
+  align-items: center;
+}
+.feedlist .edit {
+  padding: 3px 0;
+}
+@media (hover: hover) {
+  .feature:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 16px #102e2214;
+  }
+  .streams .chip:hover {
+    color: var(--green);
+  }
+}
+@media (max-width: 640px) {
+  .features {
+    display: flex;
+    gap: 12px;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    padding: 1px 18px 8px;
+    margin: 0 -18px;
+  }
+  .feature {
+    flex: 0 0 71%;
+    scroll-snap-align: center;
+  }
+  .featureText {
+    padding: 11px 13px;
+    gap: 4px;
+  }
+  .featureText strong {
+    font-size: 15px;
+    -webkit-line-clamp: 2;
+  }
+  .cover {
+    height: 100px;
+  }
+  .sectionHead {
+    margin: 10px 0 6px;
+  }
+  .sectionHead h2 {
+    font-size: 17px;
+    gap: 5px;
+  }
+  .sectionHead .link {
+    font-size: 12px;
+    gap: 4px;
+  }
+  .syncbar {
+    padding: 10px 12px;
+    margin-bottom: 12px;
+  }
+  .syncbar strong {
+    font-size: 13px;
+  }
+  .syncbar small {
+    font-size: 11px;
+  }
+  .syncbar .refresh {
+    min-width: 0;
+    font-size: 13px;
+    padding: 0 12px;
+  }
+  .syncbar .ico {
+    width: 17px;
+  }
+  .streams {
+    margin: 0 -18px;
+    padding: 0 18px;
+  }
+  .streams .chip {
+    font-size: 13px;
+    padding: 0;
+  }
+  .feedlist .single {
+    display: flex;
+  }
+  .feedlist .row {
+    gap: 6px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .feature {
+    transition: none;
+  }
+  .working .ico {
+    animation: none;
+  }
+}

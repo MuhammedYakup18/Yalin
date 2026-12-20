@@ -1,6 +1,10 @@
-# Yalın
+# Yalın 1.1
 
 Yalın, seçtiğin RSS ve Atom yayınlarından günlük bir bülten hazırlayan kişisel haber okuyucudur. iPhone ve Windows’ta çalışır. Sunucu kurman veya ücretli API anahtarı alman gerekmez.
+
+## Önizlemeden geçiş
+
+Eski **Yalin-Ornek.html** açıkken **Ayarlar → Yedek al** ile seçimlerini kaydet. Canlı sürümü açıp **Önceki seçimlerimi aktar** düğmesiyle bu JSON dosyasını seç. Kurulumu tamamladıysan **Ayarlar → Yedek yükle** yolunu kullan. Geri yükleme hedef cihazdaki verilerin yerini alır. Önizlemenin dokuz örnek yazısı canlı bültene taşınmaz.
 
 ## Hızlı başlangıç
 
@@ -8,18 +12,22 @@ Yalın, seçtiğin RSS ve Atom yayınlarından günlük bir bülten hazırlayan 
 | --- | --- |
 | iPhone | Ücretsiz [Scriptable](https://apps.apple.com/tr/app/scriptable/id1405459188) uygulamasını kur. [Yalin.scriptable](iPhone/Yalin.scriptable) dosyasını indirip Scriptable ile aç. |
 | Windows | Depoyu **Code → Download ZIP** ile indir ve ayıkla. Edge veya Chrome uzantılarında geliştirici modunu aç. **Paketlenmemiş öğe yükle** ile [Windows](Windows) klasörünü seç. |
+| Tarayıcı | [Yalin.html](Yalin.html) dosyasını indirip masaüstü tarayıcında aç. Yalnızca tarayıcıdan erişime izin veren yayınlar çalışır. YouTube ve diğer kısıtlı yayınlar için kurulu sürümü kullan. |
 | Çevrimdışı örnek | [Yalin-Ornek.html](Yalin-Ornek.html) dosyasını indirip masaüstü tarayıcında aç. Örnek içeriklerle arayüzü dene. |
 
 [Ayrıntılı kurulum ve kullanım rehberi](BASLA.txt)
 
 ## Özellikler
 
-- Yapay zekâ, teknoloji, bilim ve ekonomi için 23 hazır yayın arasından seçim yap.
+- Yapay zekâ, teknoloji, bilim ve ekonomi için 52 hazır yayından seçim yap. **Kaynaklar → Toplu ekle** ile seçtiğin grubu tek dokunuşla aç.
+- **Öne çıkanlar** bölümünde okunmamış içeriklere bak. Kişilerim, İlgi alanlarım, Son 24 saat ve Videolar ile bülteni daralt.
 - Bir kişinin farklı yayınlarını tek isim altında topla. Blog, YouTube, GitHub, Bluesky ve Mastodon kaynakları ekle.
 - Kaynak ve konu filtreleri belirle. Keşfet bölümünde yalnızca seçtiğin yayınlardaki konuları karşılaştır.
 - Yazıları çevrimdışı oku. Ayarlarını ve kayıtlarını JSON yedeğiyle diğer cihazına taşı.
 
-Bülten günün ilk açılışında yenilenir. Sonsuz kaydırma, otomatik oynatma, reklam, bildirim ve okuma süresi sınırı yoktur.
+**Yenile** tüm etkin yayınları şimdi kontrol eder. Kaynaklar bölümünde tek bir yayını veya sadece hata verenleri yeniden deneyebilirsin. Otomatik kontrol varsayılan olarak iki saatte bir çalışır. Aralığı Ayarlar’dan değiştir veya kapat. Süresi gelen kaynaklar açılışta, uygulamaya dönünce ve ön planda açıkken kontrol edilir. Uygulama kapalıyken indirme yapılmaz.
+
+Sonsuz kaydırma, otomatik oynatma, reklam, bildirim ve okuma süresi sınırı yoktur.
 
 ## Gizlilik ve sınırlar
 
@@ -38,7 +46,7 @@ Türkçe ve İngilizce kelime kuralları siyasi veya tartışmalı içerikleri e
 - `src/example.json` yalnızca çevrimdışı örneğe eklenir.
 
 Python 3.9 veya daha yenisiyle proje dizininde `python build.py` çalıştır.
-Betik Windows ve iPhone dizinlerini ve çevrimdışı örneği yeniden üretir.
+Betik Windows ve iPhone dizinlerini ve iki HTML sürümünü yeniden üretir.
 Kaynakları değiştirmeden dağıtım dizinlerindeki dosyaları düzenleme.
 Mevcut kurulum güncellenirken önce kişisel JSON yedeği al.
 
@@ -53,7 +61,7 @@ gerçek cihazda ayrıca kontrol et.
 
 1. Önce bir yayın seç. İndirme sonrasında kaynağın yanında hata yerine içerik sayısı olmalı.
 2. Bir yazıyı kaydet. Uygulamayı kapat ve çevrimdışı yeniden aç. Yazı Kaydedilenler’de kalmalı.
-3. Aynı gün uygulamaya geri dön. Başarılı yayına tekrar istek gitmemeli.
+3. Kontrol aralığı dolmadan geri dön. Kaynak kendiliğinden yenilenmemeli. Yenile düğmesiyle aynı gün tekrar kontrol edilebilmeli.
 4. Kişisel RSS adresi ekle. Windows'ta alan adı iznini ve iPhone'da doğrudan indirmeyi doğrula.
 5. Yedek al ve ayrı bir test profilinde geri yükle. Kaydedilen yazıyı ve filtreleri kontrol et.
 

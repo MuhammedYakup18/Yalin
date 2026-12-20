@@ -295,6 +295,88 @@ async function main() {
       }
     }
     console.log("PASS · Windows host simulation, 8 viewport widths × 6 navigation sections");
+    await click("nav", "home");
+    p.setDefaultTimeout(4500);
+    const oldFetches = fetches;
+    await click("update");
+    await p.waitForFunction(() => !busy);
+    assert.equal(fetches, oldFetches + 6);
+    assert.equal(await val("visible.length"), 18);
+    assert.equal(await val("document.querySelectorAll('.feature').length"), 3);
+    await val("automatic()");
+    assert.equal(fetches, oldFetches + 6);
+    await val("state.sources.find(enabled).last=Date.now()-121*60000;automatic()");
+    await p.waitForFunction(() => !busy);
+    assert.equal(fetches, oldFetches + 7);
+    await click("nav", "rss");
+    await click("single");
+    await p.waitForFunction(() => !busy);
+    assert.equal(fetches, oldFetches + 8);
+    await click("packages");
+    await click("bundle", 0);
+    await p.waitForFunction(() => !busy);
+    assert.equal(fetches, oldFetches + 14);
+    await click("nav", "home");
+    await click("stream", "Kişilerim");
+    assert.equal(await val("visible.filter(a=>src(a.sid).person).length"), 18);
+    await click("stream", "Videolar");
+    assert.equal(await p.locator("article").count(), 6);
+    await click("nav", "settings");
+    await p.selectOption("[name=interval]", "15");
+    assert.equal(await val("state.interval"), 15);
+    await click("setting", "auto");
+    await click("nav", "home");
+    await val("state.sources.find(enabled).last=1;automatic()");
+    assert.equal(fetches, oldFetches + 14);
+    assert.equal(await val("state.auto"), false);
+    console.log("PASS · Manual, scheduled, single, packs, interests, automatic off");
+    await p.close();
+    p = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    p.on("pageerror", (e) => errors.push(e));
+    await p.exposeFunction("getXml", get);
+    await p.addInitScript(() => {
+      window.fetch = async (url) => ({
+        url,
+        ok: true,
+        headers: new Headers(),
+        text: () => window.getXml(url),
+      });
+    });
+    const file = (name) => require("node:url").pathToFileURL(path.join(root, name)).href;
+    await p.goto(file("Yalin-Ornek.html"));
+    const oldPreview = await p.evaluate(() => {
+      state.sources = state.sources.slice(0, 23);
+      delete state.catalog;
+      delete state.interval;
+      state.theme = "dark";
+      state.sources.forEach((s) => (s.on = !!s.person));
+      return { prefs: state, cache };
+    });
+    assert.equal(oldPreview.cache.length, 9);
+    assert.equal(fetches, oldFetches + 14);
+    await p.goto(file("Yalin.html"));
+    assert.equal(await val("state.sources.filter(enabled).length"), 9);
+    const input = p.waitForEvent("filechooser");
+    await click("import");
+    await (
+      await input
+    ).setFiles({
+      name: "Yalin-yedek.json",
+      mimeType: "application/json",
+      buffer: Buffer.from(JSON.stringify(oldPreview)),
+    });
+    await click("restore");
+    await p.waitForFunction(() => state.started && !busy && visible.length > 0);
+    assert.equal(await val("cache.some(a=>sampleTitles.has(a.title))"), false);
+    assert.equal(await val("state.theme"), "dark");
+    assert.equal(await val("state.sources.length"), 52);
+    assert.equal(await val("state.sources.filter(enabled).length"), 6);
+    assert.equal(await val("visible.length"), 18);
+    await p.reload();
+    await p.waitForFunction(() => state.started && !busy && visible.length > 0);
+    assert.equal(await val("state.sources.length"), 52);
+    assert.equal(fetches, oldFetches + 20);
+    console.log("PASS · Offline preview to live browser migration, preservation and deduplication");
     assert.equal(errors.length, 0, errors.map(String).join("\n"));
   } finally {
     await browser.close();
