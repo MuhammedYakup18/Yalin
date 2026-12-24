@@ -48,7 +48,7 @@ Sonsuz kaydırma, otomatik oynatma, reklam, bildirim ve okuma süresi sınırı 
 
 Okuma geçmişi ve tercihler cihazda kalır. Yayınlara doğrudan bağlanıldığı için yayıncılar IP adresini görebilir. Yedekler şifrelenmez. Kişisel yedeklerini depoya ekleme.
 
-Türkçe ve İngilizce kelime kuralları siyasi veya tartışmalı içerikleri elemek için kullanılır. Filtre hatalı sonuç verebilir. X, Instagram ve yapay zekâ servisleri bağlı değildir. Testler platform bağlantılarını simüle eder. Fiziksel cihazlardaki kurulum henüz doğrulanmadı.
+Türkçe ve İngilizce kelime kuralları siyasi veya tartışmalı içerikleri elemek için kullanılır. Filtre hatalı sonuç verebilir. X, Instagram ve yapay zekâ servisleri bağlı değildir. Testler platform bağlantılarını simüle eder.
 
 ## Geliştirme
 

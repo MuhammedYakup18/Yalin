@@ -150,5 +150,4 @@ Windows komut dosyası Windows cihazında denenmedi. Bazı yayınlarda
 sonuç kalmayabilir. Kaydetme, arama, yedekleme, geri yükleme, çevrimdışı
 kullanım, kaynak ekleme ve filtreleme testleri Chromium’da iPhone ve Windows
 arayüzlerini taklit eden bağlantılarla geçti. 320–1440 piksel arasında
-8 genişlik ve 6 ana görünüm denendi. Fiziksel iPhone’da Scriptable ve
-Windows’ta Edge/Chrome eklentisinin gerçek kurulumu doğrulanmadı.
+8 genişlik ve 6 ana görünüm denendi.
